@@ -1,38 +1,29 @@
-# ADR-001: Monolito Modular para MVP
+# ADR-001: Monolito Modular por Capas con Persistencia NoSQL en Firebase Firestore
 
 ## Estado
 
-Accepted
+Accepted & Implemented
 
 ## Contexto
 
-Orthosmille Medic debe cubrir un alcance clínico amplio (pacientes, citas, atenciones, pagos, auditoría) con un equipo y cronograma de MVP.
-
-Se requiere mantener separación de dominios sin introducir complejidad operacional temprana.
+OrthoSmile-Medic cubre el ciclo clínico completo (admisión, agenda, odontograma FDI, historias clínicas, cobros en caja, cuerpo médico, alertas, inspector de datos e informes técnicos) con foco Mobile-First para uso en sillón dental y recepción, requiriendo baja latencia, cero fricción operativa y despliegue económico en la nube.
 
 ## Decisión
 
-Se adopta una arquitectura **Spring Boot monolito modular**, desplegable en **Google Cloud Run**, con módulos internos por dominio.
+Se adopta una arquitectura de **Monolito Modular por Capas (N-Tier)** organizada por dominio funcional (*Feature-Driven* en `src/features/*`) sobre **React 19 + TypeScript** y **Node.js + Express 5** en Google Cloud Run, con persistencia exclusiva en **Google Cloud Firebase Firestore** (`ai-studio-orthosmilemedic-34e1a974-84f6-4217-b1de-0313a4cdeb84`) y **Firebase Authentication**.
 
-## Razones
+## Patrones Aplicados
 
-- Menor complejidad operativa en fase inicial.
-- Menor costo de despliegue y mantenimiento.
-- Menor fricción para testing e integración extremo a extremo.
-- Permite separación de responsabilidades por módulos sin fragmentar despliegues.
+- **Arquitectónicos:** Monolito Modular *Feature-Driven*, Arquitectura en 5 Capas, API Gateway REST (`/api/v1/*`), Event-Driven en cliente (`orthosmile:*`) y Serverless NoSQL Persistence.
+- **Diseño:** Repository (`src/services/api.ts`), Sanitizer (`sanitizeForFirestore`), Embedded & Denormalized NoSQL Document, Context Provider + Route Guard (RBAC), Observer, Multi-Tier Fallback Strategy y OpenXML Document Builder.
 
-## Alternativas consideradas
+## Alternativas Consideradas
 
-1. Microservicios por módulo de negocio.
-2. Arquitectura serverless por funciones.
+1. Microservicios distribuidos por módulo de negocio (descartado por latencia y complejidad operativa innecesaria).
+2. Base de datos híbrida o SQL relacional (descartada en favor de persistencia 100% Firestore NoSQL en tiempo real).
 
 ## Consecuencias
 
-- Desarrollo inicial más rápido y consistente.
-- Necesidad de disciplina interna para evitar acoplamiento entre módulos.
-- Posibilidad de extraer servicios en el futuro si el crecimiento lo exige.
-
-## Pendientes relacionados
-
-- Definir criterios de posible extracción a microservicios en fases futuras.
-- Definir umbrales de carga/latencia que disparen reevaluación arquitectónica.
+- Despliegue unificado y evolución independiente de cada módulo clínico.
+- Lecturas rápidas en una sola consulta mediante odontograma embebido en `patients` y cobros desnormalizados en `appointments`.
+- Disciplina obligatoria de mantener el acceso a datos centralizado en `src/services/api.ts` y sanitizado con `sanitizeForFirestore`.

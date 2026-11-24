@@ -1,217 +1,58 @@
-# Arquitectura objetivo — Orthosmille Medic
+# Arquitectura del Sistema — OrthoSmile-Medic
 
-## 1) Alcance analizado
+## 1) Alcance Implementado (RF-01 al RF-10)
 
-MVP orientado a operación clínica odontológica diaria:
+Plataforma integral clínica y administrativa para consultorios de odontología y ortodoncia:
 
-- Autenticación y autorización por roles.
-- Gestión de pacientes y profesionales.
-- Agenda de citas.
-- Registro de atenciones e historial clínico.
-- Gestión de pagos.
-- Auditoría de acciones críticas.
+- Autenticación y autorización basada en roles (`RF-01` — `ADMINISTRADOR`, `ODONTOLOGO`, `RECEPCIONISTA`, `CAJA`).
+- Padrón de pacientes con validación de DNI peruano de 8 dígitos (`RF-02`).
+- Agenda de citas, turnos clínicos y transición de estados (`RF-03`).
+- Odontograma digital interactivo de 32 piezas permanentes bajo estándar FDI (`RF-04`).
+- Registro cronológico de historias clínicas, diagnósticos y planes de tratamiento (`RF-05`).
+- Caja diaria en Soles (`PEN`), cobros multicanal y boletas de venta (`RF-06`).
+- Directorio de profesionales acreditados ante el COP (`RF-07`).
+- Alertas clínicas proactivas de sala de espera y cobros pendientes (`RF-08`).
+- Inspector en tiempo real de Firebase Firestore (`RF-09`).
+- Visor y generador dinámico de Informes Técnicos Oficiales `.docx` (`RF-10`).
 
-Fuera de alcance MVP:
+## 2) Patrones Arquitectónicos y Patrones de Diseño
 
-- Odontograma
-- Tratamientos
-- Recetas
-- Notificaciones
+Ver especificación completa en [docs/architecture/patterns.md](patterns.md).
 
-## 2) Módulos identificados
+- **Patrones Arquitectónicos:** Monolito Modular (*Feature-Driven*), Arquitectura por Capas (5 capas N-Tier), Cliente-Servidor Cloud + API Gateway REST (`/api/v1/*`), Event-Driven en cliente (`orthosmile:*`) y Persistencia Serverless NoSQL en Firebase Firestore.
+- **Patrones de Diseño:** Repository (`src/services/api.ts`), Sanitizer (`sanitizeForFirestore`), Documento Embebido FDI + Desnormalización Controlada, Context Provider + Route Guard (RBAC), Observer, Estrategia de Resiliencia Multi-Capa, Document Builder (OpenXML `.docx`) y Modales Blindados con ergonomía táctil 44×44 px.
 
-### MVP
-
-- `auth`
-- `patients`
-- `professionals`
-- `appointments`
-- `clinical-history`
-- `payments`
-- `audit`
-
-### Futuros
-
-- `odontogram`
-- `treatments`
-- `prescriptions`
-- `notifications`
-
-## 3) Entidades identificadas (MVP)
-
-- `User`
-- `Professional`
-- `Patient`
-- `Appointment`
-- `ClinicalRecord` (Atención)
-- `Payment`
-- `AuditLog`
-
-## 4) Relaciones principales
-
-- `User` 1—0..1 `Professional`
-- `Patient` 1—N `Appointment`
-- `Professional` 1—N `Appointment`
-- `Appointment` 1—0..1 `ClinicalRecord`
-- `Patient` 1—N `ClinicalRecord`
-- `ClinicalRecord` 1—N `Payment`
-- `User` 1—N `AuditLog`
-
-Decisión adoptada en Fase 02: `Payment` referencia `ClinicalRecord`; la cita se vincula de forma indirecta por `ClinicalRecord -> Appointment`.
-
-## 5) Requisitos funcionales propuestos
-
-Ver detalle en [docs/requirements/functional-requirements.md](../requirements/functional-requirements.md).
-
-## 6) Requisitos no funcionales propuestos
-
-Ver detalle en [docs/requirements/non-functional-requirements.md](../requirements/non-functional-requirements.md).
-
-## 7) Arquitectura propuesta
-
-Arquitectura lógica objetivo:
-
-React SPA
-↓
-API Client
-↓
-API Gateway
-↓
-Spring Boot (Monolito Modular)
-↓
-Controllers → DTOs → Services → Repositories → Entities
-↓
-Cloud SQL MySQL
-
-### Criterios de diseño
-
-- Monolito modular por costo y simplicidad operativa.
-- API versionada (`/api/v1`).
-- DTOs para desacoplar contrato externo del modelo persistente.
-- Manejo global de excepciones.
-- Validaciones en borde de entrada.
-- Auditoría transversal de eventos críticos.
-
-## 8) Estructura de carpetas propuesta
-
-## Frontend (objetivo)
+## 3) Arquitectura Lógica (Flujo por Capas)
 
 ```text
-frontend/
-  src/
-    app/
-      router/
-      layouts/
-      providers/
-    features/
-      auth/
-      patients/
-      professionals/
-      appointments/
-      clinical-history/
-      payments/
-      audit/
-    shared/
-      components/
-      hooks/
-      utils/
-      types/
-    infrastructure/
-      api/
+React 19 SPA / PWA Mobile-First (Capa 1: Presentación UI)
+↓
+AuthContext / NotificationContext / EventBus (Capa 2: Aplicación y Estado)
+↓
+Repositorio de Servicios src/services/api.ts (Capa 3: Dominio y Reglas)
+↓
+API Gateway RESTful Node.js + Express 5 :3000 /api/v1/* (Capa 4: Transporte)
+↓
+Google Cloud Firebase Firestore (NoSQL Documental) & Firebase Auth (Capa 5: Cloud)
 ```
 
-## Backend (objetivo)
+## 4) Estructura Real del Código (`src/`)
 
 ```text
-backend/
-  src/main/java/com/orthosmille/medic/
-    config/
-    common/
-      exception/
-      dto/
-      mapper/
-    modules/
-      auth/
-      patients/
-      professionals/
-      appointments/
-      clinicalhistory/
-      payments/
-      audit/
-  src/main/resources/
-    db/migration/
+src/
+├── app/                  # Proveedores globales y enrutamiento
+├── components/           # Layout responsivo, MobileBottomNav (44px) y notificaciones
+├── context/              # AuthContext (RBAC) y NotificationContext (alertas)
+├── features/             # Módulos Feature-Driven (RF-01 al RF-10)
+├── lib/                  # Inicialización oficial Firebase y testFirestoreConnection()
+├── server/               # Express 5 API Gateway y generador OpenXML (.docx)
+├── services/             # Patrón Repositorio centralizado (api.ts)
+└── types/                # Contratos TypeScript (models.ts)
 ```
 
-## 9) API REST propuesta (alto nivel)
+## 5) Diagramas UML Oficiales
 
-Base path: `/api/v1`
-
-- `POST /auth/login`
-- `POST /auth/logout`
-- `GET /patients`
-- `GET /patients/{id}`
-- `POST /patients`
-- `PUT /patients/{id}`
-- `PATCH /patients/{id}/status`
-- `GET /professionals`
-- `POST /professionals`
-- `GET /appointments`
-- `POST /appointments`
-- `PUT /appointments/{id}`
-- `PATCH /appointments/{id}/status`
-- `GET /clinical-history/patients/{patientId}`
-- `POST /clinical-history`
-- `GET /payments`
-- `POST /payments`
-- `GET /audit-logs` (restricción por rol)
-
-## 10) Modelo de base de datos propuesto (alto nivel)
-
-Tablas iniciales:
-
-- `users`
-- `professionals`
-- `patients`
-- `appointments`
-- `clinical_records`
-- `payments`
-- `audit_logs`
-
-Campos transversales sugeridos:
-
-- `id` (PK)
-- `created_at`
-- `updated_at`
-- `deleted_at` (para baja lógica donde aplique)
-- `status` (cuando corresponda por dominio)
-
-Enums candidatos:
-
-- `user_role`
-- `appointment_status`
-- `payment_status`
-
-## 11) Riesgos técnicos identificados
-
-1. **Conflictos de agenda** por concurrencia en creación de citas.
-2. **Diseño incompleto de seguridad** si no se cierra temprano JWT/OIDC.
-3. **Crecimiento de monolito** sin límites modulares claros.
-4. **N+1 queries** en listados con relaciones.
-5. **Inconsistencias de estados** de citas, atenciones y pagos.
-6. **Falta de trazabilidad** si auditoría no se implementa desde inicio.
-7. **Desalineación frontend-backend** por contratos API no versionados.
-
-## 12) Decisiones arquitectónicas importantes
-
-1. Monolito modular para MVP.
-2. API REST versionada en `/api/v1`.
-3. Persistencia MySQL con migraciones Flyway.
-4. DTO obligatorio en capa de exposición.
-5. Service Layer para reglas de negocio.
-6. Repository Pattern con Spring Data JPA.
-7. Observabilidad objetivo con Cloud Logging/Monitoring.
-
-Decisiones abiertas:
-
-- **Pendiente de definición:** JWT vs OIDC para autenticación.
-- **Pendiente de definición:** estrategia exacta de autorización fina (RBAC básico vs RBAC + permisos).
+- Despliegue: [docs/architecture/deployment-diagram.puml](deployment-diagram.puml)
+- Capas: [docs/architecture/layered-architecture-diagram.puml](layered-architecture-diagram.puml)
+- Componentes: [docs/architecture/component-diagram.puml](component-diagram.puml)
+- Base de Datos NoSQL: [docs/database/er-diagram.puml](../database/er-diagram.puml)

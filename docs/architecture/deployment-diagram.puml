@@ -1,0 +1,54 @@
+@startuml Diagrama_Despliegue_OrthoSmile_Medic
+top to bottom direction
+skinparam componentStyle uml2
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 15
+skinparam ranksep 22
+
+package "Lado Cliente (Frontend - React 19 / PWA Mobile-First)" as ClientTier {
+  node "Terminal PC / Laptop\n[Recepción & Admin]\n(RF-01, 02, 03, 06, 08, 09, 10)" as AdminPC
+  node "Tablet Sillón Dental\n[Odontólogo - Touch 44px]\n(RF-04, RF-05, RF-07)" as DoctorTab
+  node "Smartphone Triaje\n[Asistente PWA]\n(RF-02, RF-03)" as AssistPhone
+}
+
+node "Servidor Cloud - Google Cloud Run (Contenedor Docker)" as CloudRunServer {
+  node "Servidor Backend [Node.js v20 + Express 5]" as BackendApp {
+    [API REST Gateway (/api/v1/*)\n& Despacho SPA Vite 6] as RestGateway
+    [RF-10: Generador OpenXML\n(Informe DOCX)] as DocxEngine
+    
+    package "Lógica de Negocio (Servicios Clínicos)" as BusinessLogic {
+      [RF-01 & RF-08: Seguridad RBAC & Alertas] as SvcAuthAlert
+      [RF-02 & RF-07: Pacientes DNI & Médicos COP] as SvcPatProf
+      [RF-03: Gestión de Agenda & Turnos Citas] as SvcAppt
+      [RF-04 & RF-05: Odontograma FDI & Historias] as SvcOdontoHist
+      [RF-06: Caja Diaria & Boletas PEN S/] as SvcBilling
+      [RF-09: Inspector Firestore Tiempo Real] as SvcInspector
+    }
+
+    [Capa de Persistencia (Gestor de Datos - api.ts)] as PersistenceLayer
+  }
+}
+
+database "Google Cloud Firebase (ÚNICA PLATAFORMA DE DATOS)" as FirestoreDB {
+  folder "Colecciones Firestore (NoSQL Tiempo Real)" as Collections {
+    [patients (RF-02, 04) · appointments (RF-03) · clinical_records (RF-05)] as Cols1
+    [payments (RF-06) · professionals (RF-07) · audit_logs (RF-01)] as Cols2
+  }
+}
+
+' Flujo Vertical Compacto
+AdminPC -down-> RestGateway : <<protocol>> HTTPS (TLS 1.3 / 443)\n[Gestión y Caja]
+DoctorTab -down-> RestGateway : <<protocol>> HTTPS (TLS 1.3 / 443)\n[Odontograma FDI]
+AssistPhone -down-> RestGateway : <<protocol>> HTTPS (TLS 1.3 / 443)\n[Triaje y Citas]
+
+RestGateway -down-> BusinessLogic : Despacho REST
+DocxEngine -[hidden]left-> RestGateway
+
+BusinessLogic -down-> PersistenceLayer : Invocación de Servicios
+
+PersistenceLayer -down-> FirestoreDB : <<protocol>> gRPC / HTTPS (Port 443)\n[Consultas NoSQL Atómicas en Tiempo Real]
+
+@enduml

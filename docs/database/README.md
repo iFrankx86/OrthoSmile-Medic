@@ -1,26 +1,28 @@
-# Base de Datos — Orthosmille Medic
+# Base de Datos — OrthoSmile-Medic
 
-## Documentos
+## Documentación Oficial
 
-- Diseño de datos: [docs/database/database-design.md](database-design.md)
-- Diagrama ER (PlantUML): [docs/database/er-diagram.puml](er-diagram.puml)
-- Estrategia de migraciones: [docs/database/migrations.md](migrations.md)
+- **Arquitectura y Diseño de Datos NoSQL:** [docs/database/database-design.md](database-design.md)
+- **Diagrama Documental / Entidad-Relación (PlantUML 2.5):** [docs/database/er-diagram.puml](er-diagram.puml)
+- **Gobernanza de Esquema y Reglas:** [docs/database/migrations.md](migrations.md)
+- **Blueprint JSON Schema:** [firebase-blueprint.json](../../firebase-blueprint.json)
+- **Reglas de Seguridad Firestore:** [firestore.rules](../../firestore.rules)
 
 ## Alcance
 
-Modelo relacional del MVP para:
+Modelo documental NoSQL 100% en **Google Cloud Firebase Firestore** para cubrir los 10 Requerimientos Funcionales (`RF-01` al `RF-10`) a través de **7 colecciones raíz**:
 
-- `Usuario`
-- `Profesional`
-- `Paciente`
-- `Cita`
-- `Atencion`
-- `Pago`
-- `AuditLog`
+- `users` (Cuentas de acceso y roles RBAC)
+- `professionals` (Cuerpo médico odontológico y matrícula COP)
+- `patients` (Padrón maestro de pacientes + subdocumentos embebidos `odontogram` y `odontogramDetails`)
+- `appointments` (Agenda clínica de citas + estado de pago desnormalizado)
+- `clinical_records` (Historias clínicas, diagnósticos y planes terapéuticos)
+- `payments` (Caja diaria en Soles PEN y comprobantes de pago)
+- `audit_logs` (Bitácora inmutable de trazabilidad y seguridad médico-legal)
 
-## Decisiones clave
+## Decisiones Arquitectónicas Clave
 
-- BD objetivo: MySQL 8.x (Cloud SQL en entorno cloud).
-- Migraciones versionadas con Flyway.
-- Sin `hibernate.ddl-auto=create` en producción.
-- Integridad referencial estricta mediante PK/FK.
+- **Motor Exclusivo:** Google Cloud Firebase Firestore (`ai-studio-orthosmilemedic-34e1a974-84f6-4217-b1de-0313a4cdeb84`) bajo el proyecto GCP `gen-lang-client-0465390353`. No se utilizan motores híbridos ni bases relacionales (sin MySQL, PostgreSQL ni Supabase).
+- **Optimización para Lecturas (Read-Optimization):** Desnormalización controlada del odontograma FDI dentro de `patients` y del resumen de pago dentro de `appointments` para renderizar en una única consulta sin joins costosos.
+- **Sanitización y Cero Mocks:** Filtrado recursivo (`sanitizeForFirestore`) previo a cada escritura y retorno de arreglos vacíos reales (`[]`) ante colecciones vacías.
+- **Resiliencia Híbrida Cliente-Nube:** Verificación activa en el arranque (`testFirestoreConnection`) y respaldo local en `localStorage` para el odontograma en sillón dental ante microcortes de conectividad.

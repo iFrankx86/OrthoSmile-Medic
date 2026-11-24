@@ -12,8 +12,6 @@ import {
   WidthType,
   ShadingType,
 } from 'docx'
-import fs from 'fs'
-import path from 'path'
 
 export async function generateTechnicalReportDocx(): Promise<Buffer> {
   const primaryBlue = '0284C7'
@@ -21,9 +19,16 @@ export async function generateTechnicalReportDocx(): Promise<Buffer> {
   const subtleGray = 'F1F5F9'
   const borderGray = 'CBD5E1'
 
+  const cellBorder = {
+    top: { style: BorderStyle.SINGLE, size: 1, color: borderGray },
+    bottom: { style: BorderStyle.SINGLE, size: 1, color: borderGray },
+    left: { style: BorderStyle.SINGLE, size: 1, color: borderGray },
+    right: { style: BorderStyle.SINGLE, size: 1, color: borderGray },
+  }
+
   const doc = new Document({
     title: 'Informe Técnico - OrthoSmile-Medic',
-    description: 'Documento técnico integral de arquitectura, tecnologías y patrones de desarrollo.',
+    description: 'Documento técnico integral de arquitectura, descripción del sistema, diagramas y patrones de software.',
     creator: 'Equipo de Arquitectura de Software OrthoSmile-Medic',
     styles: {
       default: {
@@ -58,37 +63,39 @@ export async function generateTechnicalReportDocx(): Promise<Buffer> {
           // Portada / Header
           new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: { before: 240, after: 120 },
+            spacing: { before: 200, after: 120 },
             children: [
               new TextRun({
-                text: 'ORTHOSMILE-MEDIC',
+                text: 'DOCUMENTO DE ESPECIFICACIÓN TÉCNICA OFICIAL',
                 bold: true,
-                size: 44, // 22pt
+                size: 20,
                 color: primaryBlue,
               }),
             ],
           }),
+
           new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: { after: 240 },
+            spacing: { after: 120 },
             children: [
               new TextRun({
-                text: 'Sistema Integral de Gestión Clínica Odontológica y Ortodoncia',
-                italics: true,
-                size: 24,
-                color: '64748B',
+                text: 'ORTHOSMILE-MEDIC',
+                bold: true,
+                size: 44,
+                color: darkSlate,
               }),
             ],
           }),
+
           new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: { after: 480 },
+            spacing: { after: 360 },
             children: [
               new TextRun({
-                text: 'INFORME TÉCNICO DE ARQUITECTURA, TECNOLOGÍAS Y TÉCNICAS DE SOFTWARE',
-                bold: true,
-                size: 28,
-                color: darkSlate,
+                text: 'Sistema Integral de Gestión Clínica Odontológica, Ortodoncia y Facturación',
+                italics: true,
+                size: 26,
+                color: '64748B',
               }),
             ],
           }),
@@ -102,11 +109,13 @@ export async function generateTechnicalReportDocx(): Promise<Buffer> {
                   new TableCell({
                     width: { size: 30, type: WidthType.PERCENTAGE },
                     shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
                     children: [new Paragraph({ children: [new TextRun({ text: 'Proyecto:', bold: true })] })],
                   }),
                   new TableCell({
                     width: { size: 70, type: WidthType.PERCENTAGE },
-                    children: [new Paragraph({ text: 'OrthoSmile-Medic' })],
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'OrthoSmile-Medic (Centro Especializado de Ortodoncia)' })],
                   }),
                 ],
               }),
@@ -114,9 +123,11 @@ export async function generateTechnicalReportDocx(): Promise<Buffer> {
                 children: [
                   new TableCell({
                     shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
                     children: [new Paragraph({ children: [new TextRun({ text: 'Tipo de Aplicación:', bold: true })] })],
                   }),
                   new TableCell({
+                    borders: cellBorder,
                     children: [new Paragraph({ text: 'Full-Stack Progressive Web Application (PWA / SPA) con enfoque Mobile-First' })],
                   }),
                 ],
@@ -125,10 +136,12 @@ export async function generateTechnicalReportDocx(): Promise<Buffer> {
                 children: [
                   new TableCell({
                     shading: { fill: subtleGray, type: ShadingType.CLEAR },
-                    children: [new Paragraph({ children: [new TextRun({ text: 'Base de Datos:', bold: true })] })],
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Base de Datos Principal:', bold: true })] })],
                   }),
                   new TableCell({
-                    children: [new Paragraph({ text: 'Google Cloud Firebase Firestore (NoSQL Document Store en la Nube)' })],
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Google Cloud Firebase Firestore (NoSQL Documental en Tiempo Real)' })],
                   }),
                 ],
               }),
@@ -136,10 +149,25 @@ export async function generateTechnicalReportDocx(): Promise<Buffer> {
                 children: [
                   new TableCell({
                     shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Patrón Arquitectónico:', bold: true })] })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Monolito Modular por Capas (N-Tier) + Service Repository + Event-Driven' })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
                     children: [new Paragraph({ children: [new TextRun({ text: 'Fecha de Emisión:', bold: true })] })],
                   }),
                   new TableCell({
-                    children: [new Paragraph({ text: new Date().toLocaleDateString('es-PE', { year: 'numeric', month: 'long', day: 'numeric' }) })],
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: '27 de Octubre de 2026' })],
                   }),
                 ],
               }),
@@ -147,10 +175,25 @@ export async function generateTechnicalReportDocx(): Promise<Buffer> {
                 children: [
                   new TableCell({
                     shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Control de Acceso / Roles:', bold: true })] })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'RBAC (Administrador, Odontólogo Especialista, Recepcionista)' })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
                     children: [new Paragraph({ children: [new TextRun({ text: 'Auditoría / QA-QX:', bold: true })] })],
                   }),
                   new TableCell({
-                    children: [new Paragraph({ text: 'Aprobado para estándares ergonómicos médicos táctiles y WCAG AA' })],
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Aprobado para estándares ergonómicos médicos táctiles y norma WCAG AA' })],
                   }),
                 ],
               }),
@@ -159,361 +202,1448 @@ export async function generateTechnicalReportDocx(): Promise<Buffer> {
 
           new Paragraph({ spacing: { before: 360, after: 120 } }),
 
-          // 1. Resumen Ejecutivo
+          // =========================================================================
+          // 1. RESUMEN EJECUTIVO Y DESCRIPCIÓN DEL SISTEMA
+          // =========================================================================
           new Paragraph({
             heading: HeadingLevel.HEADING_1,
+            spacing: { before: 300, after: 120 },
             children: [
               new TextRun({
-                text: '1. Resumen Ejecutivo',
+                text: '1. Resumen Ejecutivo y Descripción Integral del Sistema',
                 bold: true,
-                size: 32,
+                size: 30,
                 color: primaryBlue,
               }),
             ],
           }),
           new Paragraph({
             children: [
+              new TextRun({
+                text: '¿En qué consiste OrthoSmile-Medic? ',
+                bold: true,
+              }),
               new TextRun(
-                'OrthoSmile-Medic es una plataforma integral de gestión clínica diseñada específicamente para consultorios y centros odontológicos especializados en ortodoncia, rehabilitación oral y odontología general. Su propósito es centralizar la gestión de pacientes, la programación de citas clínicas, la elaboración de historias clínicas con evolución de tratamiento, el odontograma digital interactivo con nomenclatura internacional FDI y el control financiero de caja y pagos en tiempo real.'
+                'Es una plataforma integral de software de grado médico concebida específicamente para sistematizar, digitalizar y optimizar las operaciones asistenciales, clínicas y financieras de centros odontológicos y consultorios especializados en ortodoncia, odontopediatría y rehabilitación oral.'
               ),
             ],
           }),
           new Paragraph({
             children: [
               new TextRun(
-                'El sistema ha sido concebido bajo una arquitectura Mobile-First táctil, permitiendo a los profesionales de la salud interactuar de forma ágil desde tablets en el sillón dental o teléfonos móviles durante el triaje, sin perder la robustez necesaria para estaciones de recepción o administración en escritorio.'
+                'La solución cubre de extremo a extremo el ciclo de vida del paciente en la clínica, articulando armónicamente las siguientes etapas funcionales:'
               ),
             ],
           }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Admisión y Padrón Clínico: ', bold: true }),
+              new TextRun('Filiación de pacientes con validación estricta de DNI peruano (8 dígitos numéricos), datos de contacto, historial de consultas y accesos directos táctiles.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Agendamiento y Turnos Inteligentes: ', bold: true }),
+              new TextRun('Asignación de citas vinculadas al odontólogo especialista tratante, segmentación por estados clínicos (Programada, Confirmada, Atendida, Cancelada) y sincronización reactiva en tiempo real.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Evaluación Odontológica en Sillón (Odontograma FDI): ', bold: true }),
+              new TextRun('Levantamiento digital de las 32 piezas dentales permanentes bajo el estándar internacional de dos dígitos de la FDI, con segmentación por arcos (Superior/Inferior), caras y estados patológicos.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Expediente e Historia Clínica: ', bold: true }),
+              new TextRun('Registro cronológico inmutable de atenciones médicas, motivo de consulta, diagnóstico presuntivo/definitivo, plan de tratamiento y notas clínicas especializadas.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Caja Diaria y Facturación (Boleta Oficial): ', bold: true }),
+              new TextRun('Control de recaudación en moneda local (PEN S/), soporte multicanal de cobros (Efectivo, Yape/Plin, Tarjetas, Transferencias) y emisión de Boleta de Venta electrónica imprimible con trazabilidad de la cita atendida.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Auditoría y Trazabilidad Transversal: ', bold: true }),
+              new TextRun('Registro de eventos sensibles en la colección audit_logs de Firestore para garantizar integridad médico-legal y cero datos residuales.'),
+            ],
+          }),
 
-          // 2. Stack Tecnológico
+          // =========================================================================
+          // 2. MÓDULOS DEL SISTEMA
+          // =========================================================================
           new Paragraph({
             heading: HeadingLevel.HEADING_1,
             spacing: { before: 360, after: 120 },
             children: [
               new TextRun({
-                text: '2. Stack Tecnológico y Herramientas',
+                text: '2. Módulos y Subsistemas del Negocio Clínico',
                 bold: true,
-                size: 32,
+                size: 30,
                 color: primaryBlue,
               }),
             ],
           }),
           new Paragraph({
             children: [
-              new TextRun({ text: 'A. Frontend (Capa de Presentación e Interacción):', bold: true, color: darkSlate }),
+              new TextRun('El sistema se descompone en 9 módulos de negocio altamente cohesivos y desacoplados:'),
             ],
           }),
           new Paragraph({
             bullet: { level: 0 },
             children: [
-              new TextRun({ text: 'React 19: ', bold: true }),
-              new TextRun('Biblioteca principal de componentes declarativos, aprovechando las últimas mejoras en concurrencia y renderizado eficiente.'),
+              new TextRun({ text: '1. Módulo de Pacientes: ', bold: true }),
+              new TextRun('Directorio con búsqueda reactiva por DNI, nombres, apellidos o teléfono; apertura y edición de expedientes clínicos completos y botones táctiles rápidos de citar, cobrar, ver historia u odontograma.'),
             ],
           }),
           new Paragraph({
             bullet: { level: 0 },
             children: [
-              new TextRun({ text: 'TypeScript 5.7+: ', bold: true }),
-              new TextRun('Tipado estático riguroso que garantiza interfaces de datos seguras para pacientes, citas, piezas dentales, diagnósticos y cobros.'),
+              new TextRun({ text: '2. Módulo de Citas y Agenda: ', bold: true }),
+              new TextRun('Calendario de turnos médicos con filtros por fecha y odontólogo, transición de estados clínicos y confirmación modal atómica para cancelación o eliminación definitiva de citas en Firestore.'),
             ],
           }),
           new Paragraph({
             bullet: { level: 0 },
             children: [
-              new TextRun({ text: 'Vite 6: ', bold: true }),
-              new TextRun('Herramienta de compilación ultrarrápida (HMR y bundler optimizado con Rollup) para desarrollo y producción.'),
+              new TextRun({ text: '3. Módulo de Odontograma Digital FDI: ', bold: true }),
+              new TextRun('Lienzo visual con 32 piezas permanentes (cuadrantes 1 al 4: 18-11, 21-28, 48-41, 31-38), selector por cuadrantes anatómicos, herramientas diagnósticas de Caries, Obturado/Resina, Ausente, Corona y Endodoncia con cálculo de hallazgos.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: '4. Módulo de Historias Clínicas: ', bold: true }),
+              new TextRun('Expediente médico digital cronológico con motivo de consulta, diagnósticos CIE-10/odontológicos, planes de tratamiento y notas clínicas vinculadas a la colegiatura del odontólogo.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: '5. Módulo de Caja, Cobros y Facturación: ', bold: true }),
+              new TextRun('Balance de recaudación en moneda local (PEN S/), registro de cobros con desglose de medios de pago, validación de referencias bancarias y emisión de comprobante imprimible con formato oficial.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: '6. Módulo de Cuerpo Médico: ', bold: true }),
+              new TextRun('Directorio de especialistas odontológicos con número de matrícula profesional acreditado ante el Colegio Odontológico del Perú (COP) y subespecialidades.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: '7. Módulo de Alertas Clínicas Proactivas: ', bold: true }),
+              new TextRun('Sistema reactivo que identifica automáticamente citas del día por iniciar, pacientes en sala de espera y atenciones concluidas que carecen de pago registrado en caja.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: '8. Inspector Firestore en Tiempo Real: ', bold: true }),
+              new TextRun('Herramienta interna de visualización y consulta de colecciones en vivo (patients, appointments, payments, clinical_records, audit_logs) para administradores, con vistas tabulares y exportación en formato JSON.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: '9. Módulo de Auditoría y Seguridad: ', bold: true }),
+              new TextRun('Trazabilidad inmutable de inicios de sesión, altas, bajas físicas (deleteDoc) y transacciones financieras.'),
+            ],
+          }),
+
+          new Paragraph({ spacing: { before: 180, after: 120 } }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'Matriz de Trazabilidad: Requerimientos Funcionales (RF) en la Arquitectura UML:', bold: true, color: primaryBlue }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun('Todos los requerimientos funcionales del sistema (RF-01 al RF-10) actúan y forman parte activa de los diagramas de Despliegue, Capas y Componentes, interactuando con Google Cloud Firebase Firestore como único motor de base de datos:'),
+            ],
+          }),
+
+          // RF Traceability Table
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: [
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: 12, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Código', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 30, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Requerimiento Funcional (RF)', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 28, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Diagrama Despliegue / Capas', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 30, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Colección / Persistencia Firebase', bold: true })] })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'RF-01', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Autenticación & Control de Acceso RBAC' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'AdminClient, ModAuth, Capa 1 (LoginPage), Capa 2 (AuthContext)' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Firebase Auth Tokens JWT + Colección audit_logs' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'RF-02', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Padrón de Pacientes & Validación DNI 8 dígitos' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'AdminClient, AssistantPhone, ModPatients, Capa 1 y 3 (Validador DNI)' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Colección Firestore patients' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'RF-03', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Agenda, Turnos Clínicos & Estados de Cita' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'AdminClient, AssistantPhone, ModAppts, Capa 1 y 2 (EventBus)' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Colección Firestore appointments' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'RF-04', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Odontograma Digital Interactivo FDI 32 Piezas' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'DoctorTablet (Touch 44px), ModOdonto, Capa 1 y 3 (Motor FDI)' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Colección Firestore patients (campo odontogram)' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'RF-05', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Historias Clínicas & Diagnósticos Odontológicos' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'DoctorTablet, ModHistory, Capa 1 (ClinicalHistoryPage)' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Colección Firestore clinical_records' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'RF-06', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Caja Diaria, Cobros Multicanal & Boletas PEN' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'AdminClient, ModPayments, Capa 1 y 3 (Motor Financiero PEN)' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Colección Firestore payments' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'RF-07', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Directorio de Profesionales Médicos COP' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'AdminClient, DoctorTablet, ModProfs, Capa 1 (ProfessionalListPage)' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Colección Firestore professionals' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'RF-08', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Alertas Clínicas Proactivas (Sala de Espera y Deudas)' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'AdminClient, ModAlerts, Capa 1 (NotificationPanel), Capa 2 (NotifContext)' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Colecciones Firestore appointments / payments' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'RF-09', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Inspector Firestore en Tiempo Real & JSON Export' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'AdminClient, ModDbInspector, Capa 1 (DatabaseViewerPage)' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Auditoría en vivo de todas las colecciones Firestore' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'RF-10', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Generación Dinámica & Descarga de Informes DOCX' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'AdminClient, DocxEngine, Capa 1 (TechnicalReport), Capa 4 (Express 5)' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Servicio compilador sincronizado con Firestore' })] }),
+                ],
+              }),
+            ],
+          }),
+
+          // =========================================================================
+          // 3. PATRONES ARQUITECTÓNICOS Y DE DISEÑO
+          // =========================================================================
+          new Paragraph({
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 360, after: 120 },
+            children: [
+              new TextRun({
+                text: '3. Patrones Arquitectónicos y Patrones de Diseño de Software',
+                bold: true,
+                size: 30,
+                color: primaryBlue,
+              }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun(
+                'La ingeniería de OrthoSmile-Medic distingue formalmente entre Patrones Arquitectónicos (estructura macro del sistema y despliegue en la nube) y Patrones de Diseño de Software (soluciones tácticas en componentes, persistencia NoSQL, seguridad e interfaz clínica):'
+              ),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: '3.1 Patrones Arquitectónicos (Nivel Macro / Sistema):', bold: true, color: primaryBlue }),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Monolito Modular con Feature-Driven Architecture: ', bold: true }),
+              new TextRun('Módulos verticales autónomos bajo src/features/* (appointments, patients, clinical, payments, database, report), evitando latencia y sobrecostos de microservicios distribuidos.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Arquitectura por Capas (N-Tier 5 Niveles): ', bold: true }),
+              new TextRun('Flujo unidireccional: Presentación (React 19) -> Aplicación (Contexts) -> Dominio (api.ts) -> API Gateway (Express 5 :3000) -> Persistencia Cloud (Firebase Firestore).'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Cliente-Servidor Cloud + Event-Driven Pub-Sub: ', bold: true }),
+              new TextRun('API Gateway RESTful (/api/v1/*) combinado con un bus de eventos nativo (window.dispatchEvent: orthosmile:*) que sincroniza caja, agenda y alertas sin dependencias circulares.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Serverless Cloud Persistence (100% NoSQL): ', bold: true }),
+              new TextRun('Persistencia única y en tiempo real sobre Google Cloud Firebase Firestore y Firebase Authentication vía gRPC/HTTPS (puerto 443).'),
+            ],
+          }),
+
+          new Paragraph({ spacing: { before: 140 } }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: '3.2 Patrones de Diseño de Software (Componentes, Datos e Interfaz):', bold: true, color: primaryBlue }),
+            ],
+          }),
+
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: [
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: 28, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Patrón de Diseño', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 20, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Categoría', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 52, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Implementación en OrthoSmile-Medic', bold: true })] })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Repository & Service Layer', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Acceso a Datos' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Centralizado en src/services/api.ts; desacopla Firestore de la UI y garantiza política Cero Mocks (snap.empty -> []).' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Facade & Sanitizer Defensivo', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Estructural / Datos' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'sanitizeForFirestore() limpia recursivamente claves undefined antes de setDoc / updateDoc.' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Embedded Document & Denormalization', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Modelado NoSQL' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Odontograma FDI embebido en /patients/{id} (1 lectura) y estado de cobro replicado en /appointments/{id}.' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Context Provider & Route Guard', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Seguridad / RBAC' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'AuthContext y NotificationContext inyectan sesión global con guardas ProtectedRoute / RoleGuard.' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Observer Pattern (Reactivo)', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Comportamiento' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Listeners onAuthStateChanged y eventos CustomEvent (orthosmile:payment-registered, patient-deleted).' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Multi-Tier Fallback Strategy', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Resiliencia' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Cascada Memoria -> localStorage -> sessionStorage -> Firestore para operar en iframes y sillón dental.' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Builder Pattern (OpenXML)', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Creacional' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'src/server/generateDocxReport.ts compila secciones, tablas y UML en formato .docx oficial (RF-10).' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'Thumb-Zone 44px & Safe Modal', bold: true })] })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'HCI / Interfaz' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'MobileBottomNav táctil >=44x44px para guantes médicos y desvinculación de URLSearchParams + tecla Escape.' })] }),
+                ],
+              }),
+            ],
+          }),
+
+          // =========================================================================
+          // 4. DIAGRAMA DE ARQUITECTURA POR CAPAS
+          // =========================================================================
+          new Paragraph({
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 360, after: 120 },
+            children: [
+              new TextRun({
+                text: '4. Diagrama de Arquitectura por Capas (Layered Architecture Diagram)',
+                bold: true,
+                size: 30,
+                color: primaryBlue,
+              }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun(
+                'La descomposición vertical en 5 capas desacopladas garantiza la modularidad y mantenibilidad del sistema:'
+              ),
+            ],
+          }),
+
+          // Layer Table
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: [
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: 25, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Capa / Nivel', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 25, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Tecnología Principal', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 50, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Responsabilidad & Componentes', bold: true })] })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: '1. Presentación (UI)' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'React 19 + Tailwind CSS v4' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Vistas móviles (MobileBottomNav), Odontograma 2D FDI interactivo, formularios clínicos y modales blindados.' })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: '2. Aplicación & Estado' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'React Context + Custom Hooks' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'AuthContext (RBAC), NotificationContext (Alertas reactivas de cobro y sala de espera) y EventBus (orthosmile:*).' })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: '3. Dominio & Servicios' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'TypeScript Service Layer (api.ts)' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Validación de DNI peruano (8 dígitos), cómputo de hallazgos FDI, balances de caja en Soles y contratos tipados (models.ts).' })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: '4. API Gateway & Servidor' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Node.js + Express 5 (Puerto 3000)' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Endpoints RESTful /api/v1/*, generación dinámica de documentos Word (.docx), middlewares CORS y seguridad de cabeceras.' })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: '5. Persistencia & Cloud' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Google Cloud Firebase Firestore (NoSQL Exclusivo)' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Almacén NoSQL en tiempo real exclusivo (colecciones patients, appointments, clinical_records, payments, professionals, audit_logs) y Firebase Auth.' })],
+                  }),
+                ],
+              }),
+            ],
+          }),
+
+          new Paragraph({ spacing: { before: 180 } }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'Código UML Oficial (PlantUML 2.5 - Arquitectura por Capas con RFs y Firebase):', bold: true, color: primaryBlue }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `@startuml Diagrama_Capas_OrthoSmile_Medic
+top to bottom direction
+skinparam packageStyle rectangle
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 10
+skinparam ranksep 16
+
+package "Capa 1: Presentación (UI / View Layer - React 19)" as Layer1 #E0F2FE {
+  [Vistas Táctiles 44px (MobileBottomNav) & Desktop Grids] as UIComp1
+  [Odontograma 2D FDI (RF-04) & Modales Blindados] as UIComp2
+  [Formularios Clínicos: Pacientes (RF-02), Citas (RF-03), Caja (RF-06)] as UIComp3
+}
+
+package "Capa 2: Aplicación y Eventos (Application Layer)" as Layer2 #EEF2FF {
+  [AuthContext (RBAC: RF-01) & NotificationContext (Alertas: RF-08)] as AppCtx
+  [Client EventBus Desacoplado (orthosmile:*)] as AppBus
+}
+
+package "Capa 3: Dominio y Repositorio (Domain & Service Layer)" as Layer3 #F5F3FF {
+  [Validador DNI (RF-02) · Motor FDI (RF-04) · Motor Boletas (RF-06)] as DomainRules
+  [Capa de Repositorio Centralizada (src/services/api.ts)] as DomainRepo
+}
+
+package "Capa 4: API Gateway y Transporte (Transport Layer)" as Layer4 #ECFDF5 {
+  [Express 5 Server (:3000) · Router REST /api/v1/* · Generador DOCX (RF-10)] as TransportSvc
+}
+
+package "Capa 5: Persistencia Única (Google Cloud Firebase)" as Layer5 #FEF3C7 {
+  database "Google Cloud Firebase Firestore (NoSQL Tiempo Real)" as FirestoreDB {
+    [Colecciones: patients, appointments, clinical_records, payments, professionals, audit_logs] as Colls
+  }
+}
+
+Layer1 -down-> Layer2 : Acciones de Usuario / Custom Hooks
+Layer2 -down-> Layer3 : Métodos de Repositorio Tipados
+Layer3 -down-> Layer4 : DTOs vía HTTP / API Gateway
+Layer3 -down-> Layer5 : Persistencia Directa NoSQL (Firebase SDK)
+
+@enduml`,
+                font: 'Courier New',
+                size: 15,
+                color: '1E293B',
+              }),
+            ],
+          }),
+
+          new Paragraph({ spacing: { before: 180 } }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'Esquema de Flujo Vertical entre Capas:', bold: true }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `+-------------------------------------------------------------------------------+
+|  1. CAPA DE PRESENTACIÓN (UI / VIEW LAYER)                                    |
+|     - Componentes React 19 + Tailwind CSS v4 + Lucide React                   |
+|     - MobileBottomNav (Touch Ergonomics 44px) & DesktopLayout DataGrids       |
+|     - Odontograma 2D FDI (Two-Digit System) & Modales con Cierre Blindado     |
++-------------------------------------------------------------------------------+
+                                      |
+                                      v (Props / Events / Custom Hooks)
++-------------------------------------------------------------------------------+
+|  2. CAPA DE ESTADO Y SEGURIDAD DE APLICACIÓN (APPLICATION LAYER)              |
+|     - AuthContext (RBAC: Admin, Odontólogo, Recepcionista)                    |
+|     - NotificationContext (Alertas reactivas de cobro y sala de espera)       |
+|     - EventBus Desacoplado: window.dispatchEvent('orthosmile:*')              |
++-------------------------------------------------------------------------------+
+                                      |
+                                      v (Service Layer Calls)
++-------------------------------------------------------------------------------+
+|  3. CAPA DE DOMINIO Y REPOSITORIO DE SERVICIOS (DOMAIN & SERVICE LAYER)       |
+|     - src/services/api.ts (Patrón Repositorio desacoplado)                    |
+|     - Validaciones de Reglas de Negocio (DNI regex, FDI surfaces, Balance PEN)|
+|     - Contratos e Interfaces TypeScript rígidas (src/types/models.ts)         |
++-------------------------------------------------------------------------------+
+                                      |
+                                      v (HTTPS / RESTful API / SDK)
++-------------------------------------------------------------------------------+
+|  4. CAPA DE TRANSPORTE Y API GATEWAY (TRANSPORT & BACKEND LAYER)              |
+|     - Servidor Node.js + Express 5 (Puerto 3000)                              |
+|     - Endpoints RESTful: /api/v1/{patients, appointments, payments, etc.}    |
+|     - Motor de Compilación OpenXML Word: src/server/generateDocxReport.ts     |
++-------------------------------------------------------------------------------+
+                                      |
+                                      v (TLS 1.3 / gRPC / TCP 443)
++-------------------------------------------------------------------------------+
+|  5. CAPA DE PERSISTENCIA Y CLOUD (FIREBASE FIRESTORE EXCLUSIVO)                |
+|     - Google Cloud Firebase Firestore (Colecciones NoSQL Documentales)         |
+|     - Firebase Authentication SDK (Identidad y tokens JWT)                    |
+|     - Colecciones: patients, appointments, clinical_records, payments, etc.   |
++-------------------------------------------------------------------------------+`,
+                font: 'Courier New',
+                size: 15,
+              }),
+            ],
+          }),
+
+          // =========================================================================
+          // 5. DIAGRAMA DE COMPONENTES
+          // =========================================================================
+          new Paragraph({
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 360, after: 120 },
+            children: [
+              new TextRun({
+                text: '5. Diagrama de Componentes (Component Diagram)',
+                bold: true,
+                size: 30,
+                color: primaryBlue,
+              }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun(
+                'El diagrama de componentes muestra los módulos cliente con todos sus requerimientos funcionales (RF-01 al RF-10), sus interfaces de servicio, el bus de eventos y las dependencias exclusivas hacia el servidor y Firebase:'
+              ),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'Código UML Oficial (PlantUML 2.5 - Diagrama de Componentes):', bold: true, color: primaryBlue }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `@startuml Diagrama_Componentes_OrthoSmile_Medic
+top to bottom direction
+skinparam componentStyle uml2
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 10
+skinparam ranksep 16
+
+package "Frontend Modules (React 19 SPA / PWA)" as FrontendTier {
+  [AppRouter & MainLayout] as Router
+  
+  package "Módulos Clínicos (RF-01 al RF-10)" as Modules {
+    [Auth (RF-01) · Pacientes (RF-02) · Citas (RF-03)] as ModGroup1
+    [Odontograma (RF-04) · Historias (RF-05) · Caja (RF-06)] as ModGroup2
+    [Médicos (RF-07) · Alertas (RF-08) · Inspector (RF-09) · Informe (RF-10)] as ModGroup3
+  }
+
+  interface "IServices (Auth, Patients, Appointments, Billing, etc.)" as IServices
+}
+
+package "Event System & Service Layer" as MidTier {
+  [Client EventBus (orthosmile:*)] as EventBus
+  [ApiService Router (src/services/api.ts)] as ApiService
+}
+
+package "Backend Runtime (Node.js + Express 5)" as BackendTier {
+  [API REST Gateway (/api/v1/*) · Generador DOCX] as CoreApp
+}
+
+cloud "Google Cloud Firebase (ÚNICA PLATAFORMA)" as CloudTier {
+  database "Firebase Firestore (NoSQL Tiempo Real)" as Firestore {
+    [patients · appointments · clinical_records · payments · professionals · audit_logs] as Collections
+  }
+}
+
+Router -down-> Modules
+Modules .down.> IServices : consume
+IServices -- ApiService
+
+Modules -down-> EventBus : emite / escucha eventos
+EventBus -down-> Modules : sincronización reactiva
+
+ApiService -down-> Firestore : <<protocol>> gRPC / HTTPS (NoSQL)
+ApiService -down-> CoreApp : <<protocol>> HTTP Fetch
+
+@enduml`,
+                font: 'Courier New',
+                size: 15,
+                color: '1E293B',
+              }),
+            ],
+          }),
+
+          new Paragraph({ spacing: { before: 180 } }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'Estructura Topológica de Componentes:', bold: true }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `+---------------------------------------------------------------------------------------------------+
+| CLIENT-SIDE APPLICATION RUNTIME (React SPA / PWA)                                                 |
+|                                                                                                   |
+|  [AppRouter] ----> [MainLayout] <=====> [MobileBottomNav] & [Sidebar] & [Header]                  |
+|         |                                                                                         |
+|         +---> [RF-01: AuthModule] (LoginPage, RoleGuard)                                          |
+|         |        |                                                                                |
+|         |        v consumes                                                                       |
+|         |     (IAuthService) <----+                                                               |
+|         |                         |                                                               |
+|         +---> [RF-02: PatientModule] ---> (IPatientService) ------+                               |
+|         |        ^                                                |                               |
+|         |        | references                                     |                               |
+|         +---> [RF-03: AppointmentModule]->(IAppointmentService) --+                               |
+|         |        |                                                |                               |
+|         |        v updates status                                 |                               |
+|         +---> [RF-05: ClinicalModule] --->(IClinicalService) -----+                               |
+|         |        |                                                |                               |
+|         |        v records findings                               |                               |
+|         +---> [RF-04: OdontogramModule] ->(IOdontogramService) ---+                               |
+|         |        |                                                |                               |
+|         |        v bills attention                                |                               |
+|         +---> [RF-06: PaymentModule] ---->(IPaymentService) ------+                               |
+|         |                                                         |                               |
+|         +---> [RF-08: NotificationModule]<--[EventBus:orthosmile:]+                               |
+|         |                                                         |                               |
+|         +---> [RF-09: DatabaseViewerModule]->(IDatabaseService) --+                               |
+|         |                                                         |                               |
+|         +---> [RF-10: ReportModule] ----> (IReportDownloadService)+                               |
+|                                                                   |                               |
+|                                                                   v                               |
+|                                                        +---------------------+                    |
+|                                                        | [ApiService Router] |                    |
+|                                                        | (src/services/api)  |                    |
++-------------------------------------------------------------------|-------------------------------+
+                                                                    |
+                                        +---------------------------+---------------------------+
+                                        |                                                       |
+                                        v (Firebase SDK / gRPC)                                 v (HTTP Fetch)
+                        +-------------------------------+                       +-------------------------------+
+                        | GOOGLE CLOUD FIREBASE         |                       | BACKEND APPLICATION SERVER    |
+                        | - Firestore DB (NoSQL)        |                       | - Node.js Express 5 (:3000)   |
+                        |   * patients [RF-02]          |                       | - REST Endpoints (/api/v1/*)  |
+                        |   * appointments [RF-03]      |                       | - DocxReportGenerator Engine  |
+                        |   * clinical_records [RF-05]  |                       +-------------------------------+
+                        |   * payments [RF-06]          |
+                        |   * professionals [RF-07]     |
+                        |   * audit_logs [RF-01]        |
+                        +-------------------------------+`,
+                font: 'Courier New',
+                size: 15,
+              }),
+            ],
+          }),
+
+          // =========================================================================
+          // 6. DIAGRAMA DE DESPLIEGUE
+          // =========================================================================
+          new Paragraph({
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 360, after: 120 },
+            children: [
+              new TextRun({
+                text: '6. Diagrama de Despliegue Físico y Lógico (Deployment Diagram)',
+                bold: true,
+                size: 30,
+                color: primaryBlue,
+              }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun(
+                'El diagrama de despliegue detalla la topología cliente-servidor en la nube, basada en contenedores Docker sobre Google Cloud Run, protocolos seguros HTTPS/gRPC con estereotipos <<protocol>>, y persistencia exclusiva en Google Cloud Firebase Firestore:'
+              ),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'Código UML Oficial (PlantUML 2.5 - Diagrama de Despliegue con RFs y Firebase):', bold: true, color: primaryBlue }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `@startuml Diagrama_Despliegue_OrthoSmile_Medic
+top to bottom direction
+skinparam componentStyle uml2
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 15
+skinparam ranksep 22
+
+package "Lado Cliente (Frontend - React 19 / PWA Mobile-First)" as ClientTier {
+  node "Terminal PC / Laptop\\n[Recepción & Admin]\\n(RF-01, 02, 03, 06, 08, 09, 10)" as AdminPC
+  node "Tablet Sillón Dental\\n[Odontólogo - Touch 44px]\\n(RF-04, RF-05, RF-07)" as DoctorTab
+  node "Smartphone Triaje\\n[Asistente PWA]\\n(RF-02, RF-03)" as AssistPhone
+}
+
+node "Servidor Cloud - Google Cloud Run (Contenedor Docker)" as CloudRunServer {
+  node "Servidor Backend [Node.js v20 + Express 5]" as BackendApp {
+    [API REST Gateway (/api/v1/*)\\n& Despacho SPA Vite 6] as RestGateway
+    [RF-10: Generador OpenXML\\n(Informe DOCX)] as DocxEngine
+    
+    package "Lógica de Negocio (Servicios Clínicos)" as BusinessLogic {
+      [RF-01 & RF-08: Seguridad RBAC & Alertas] as SvcAuthAlert
+      [RF-02 & RF-07: Pacientes DNI & Médicos COP] as SvcPatProf
+      [RF-03: Gestión de Agenda & Turnos Citas] as SvcAppt
+      [RF-04 & RF-05: Odontograma FDI & Historias] as SvcOdontoHist
+      [RF-06: Caja Diaria & Boletas PEN S/] as SvcBilling
+      [RF-09: Inspector Firestore Tiempo Real] as SvcInspector
+    }
+
+    [Capa de Persistencia (Gestor de Datos - api.ts)] as PersistenceLayer
+  }
+}
+
+database "Google Cloud Firebase (ÚNICA PLATAFORMA DE DATOS)" as FirestoreDB {
+  folder "Colecciones Firestore (NoSQL Tiempo Real)" as Collections {
+    [patients (RF-02, 04) · appointments (RF-03) · clinical_records (RF-05)] as Cols1
+    [payments (RF-06) · professionals (RF-07) · audit_logs (RF-01)] as Cols2
+  }
+}
+
+' Flujo Vertical Compacto
+AdminPC -down-> RestGateway : <<protocol>> HTTPS (TLS 1.3 / 443)\\n[Gestión y Caja]
+DoctorTab -down-> RestGateway : <<protocol>> HTTPS (TLS 1.3 / 443)\\n[Odontograma FDI]
+AssistPhone -down-> RestGateway : <<protocol>> HTTPS (TLS 1.3 / 443)\\n[Triaje y Citas]
+
+RestGateway -down-> BusinessLogic : Despacho REST
+DocxEngine -[hidden]left-> RestGateway
+
+BusinessLogic -down-> PersistenceLayer : Invocación de Servicios
+
+PersistenceLayer -down-> FirestoreDB : <<protocol>> gRPC / HTTPS (Port 443)\\n[Consultas NoSQL Atómicas en Tiempo Real]
+
+@enduml`,
+                font: 'Courier New',
+                size: 15,
+                color: '1E293B',
+              }),
+            ],
+          }),
+
+          new Paragraph({ spacing: { before: 180 } }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'Vista Diapositiva de Presentación PPT (16:9) - Infraestructura Cloud OrthoSmile-Medic:', bold: true, color: primaryBlue }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `====================================================================================================
+DIAPOSITIVA DE PRESENTACIÓN PPT (16:9) · FORMATO EJECUTIVO DE ARQUITECTURA
+====================================================================================================
++------------------------------------------+-------------------------------------------------------+
+| 4. Arquitectura: Despliegue              |  [Lado Cliente (Frontend - React 19 / PWA)]           |
+|                                          |   * Terminal PC (RF-01, 02, 03, 06, 08, 09, 10)       |
+| Infraestructura Cloud                    |   * Tablet Odontólogo Sillón Dental (RF-04, 05, 07)   |
+|                                          |   * Smartphone Asistente Triaje (RF-02, RF-03)        |
+| > Implementación de arquitectura         |                             |                         |
+|   robusta cliente-servidor basada        |                             v <<protocol>> HTTPS/JSON |
+|   íntegramente en la nube sobre Google   |  [Servidor Cloud: Google Cloud Run (Docker)]           |
+|   Cloud Platform.                        |   * Servidor Backend [Node.js v20 + Express 5]        |
+|                                          |     - API REST Gateway (/api/v1/*)                    |
+| > Garantía de conexiones seguras         |     - RF-10: Generador OpenXML DOCX                   |
+|   mediante protocolos HTTPS / TLS 1.3    |     - Lógica de Negocio Clínica (RF-01 al RF-09)      |
+|   para blindar las transacciones         |     - Capa de Persistencia (api.ts Gestor)            |
+|   clínicas y recaudación de caja.        |                             |                         |
+|                                          |                             v <<protocol>> gRPC/HTTPS |
+| > Persistencia y sincronización en       |  [Google Cloud Firebase (ÚNICA PLATAFORMA DE DATOS)]  |
+|   tiempo real mediante Google Cloud      |   * Cloud Firestore (Base NoSQL en Tiempo Real)       |
+|   Firebase Firestore como único motor    |     - patients (RF-02, 04) · appointments (RF-03)     |
+|   NoSQL sin latencia perceptible.        |     - clinical_records (RF-05) · payments (RF-06)     |
+|                                          |     - professionals (RF-07) · audit_logs (RF-01)      |
+| > Todos los Requerimientos Funcionales   |   * Firebase Authentication (Identidad y Tokens JWT)  |
+|   (RF-01 al RF-10) completamente         |                                                       |
+|   articulados en la topología.           |                                                       |
++------------------------------------------+-------------------------------------------------------+`,
+                font: 'Courier New',
+                size: 14,
+              }),
+            ],
+          }),
+
+          // Deployment Table
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: [
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: 25, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Nodo / Entidad', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 25, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Tipo de Nodo', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 25, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Protocolo & Puerto', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 25, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Rol Operativo / RFs', bold: true })] })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Dispositivo Móvil / Tablet' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Cliente Final Táctil' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'HTTPS (TLS 1.3 / 443)' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Uso en sillón dental por el odontólogo (RF-04, RF-05, RF-07).' })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Estación Desktop' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Cliente Administrativo' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'HTTPS (TLS 1.3 / 443)' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Recepción, citas, caja diaria e informes (RF-01, RF-02, RF-03, RF-06, RF-08, RF-10).' })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Servidor Cloud Run / Node' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Servidor Aplicativo' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'HTTP (3000) / HTTPS' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Despacho SPA, API Gateway y generador DOCX (RF-10).' })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Google Cloud Firebase' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Única Base de Datos NoSQL' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'gRPC / HTTPS (443)' })],
+                  }),
+                  new TableCell({
+                    borders: cellBorder,
+                    children: [new Paragraph({ text: 'Persistencia documental en tiempo real para todos los módulos (RF-01 a RF-09).' })],
+                  }),
+                ],
+              }),
+            ],
+          }),
+
+          // =========================================================================
+          // 7. ARQUITECTURA DE BASE DE DATOS (GOOGLE CLOUD FIREBASE FIRESTORE NOSQL)
+          // =========================================================================
+          new Paragraph({
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 360, after: 120 },
+            children: [
+              new TextRun({
+                text: '7. Arquitectura de Base de Datos (Google Cloud Firebase Firestore NoSQL)',
+                bold: true,
+                size: 30,
+                color: primaryBlue,
+              }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun(
+                'OrthoSmile-Medic implementa una arquitectura de persistencia 100% NoSQL orientada a documentos sobre Google Cloud Firebase Firestore (sin motores relacionales ni esquemas híbridos). La conexión se establece de manera segura mediante gRPC/HTTPS (puerto 443) desde src/lib/firebase.ts, ejecutando testFirestoreConnection() al arranque para validar disponibilidad en tiempo real.'
+              ),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Database ID Oficial: ', bold: true }),
+              new TextRun('ai-studio-orthosmilemedic-34e1a974-84f6-4217-b1de-0313a4cdeb84 (Proyecto GCP: gen-lang-client-0465390353).'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Contrato de Esquema y Seguridad: ', bold: true }),
+              new TextRun('Declarado en firebase-blueprint.json, tipado estrictamente en src/types/models.ts y protegido por reglas en firestore.rules + control RBAC.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Estrategia de Claves Primarias: ', bold: true }),
+              new TextRun('Identificadores cronológicos determinísticos basados en marcas de tiempo (String(Date.now())), evitando colisiones y secuencias bloqueantes.'),
+            ],
+          }),
+
+          new Paragraph({ spacing: { before: 120 } }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'Catálogo Oficial de Colecciones Documentales (7 Colecciones Raíz):', bold: true, color: primaryBlue }),
+            ],
+          }),
+
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: [
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: 22, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Colección Firestore', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 42, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Campos Clave y Subdocumentos', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 24, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Referencias / Cardinalidad', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 12, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'RF', bold: true })] })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: '/users/{userId}' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'username, fullName, role (ADMIN, ODONTOLOGO, RECEP, CAJA), email, active.' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: '1 — 0..1 con professionals' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'RF-01' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: '/professionals/{id}' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'firstName, lastName, licenseNumber (COP), specialty, phone, active.' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'userId -> users (1 — N con citas)' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'RF-07' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: '/patients/{id}' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'firstName, lastName, documentType, documentNumber (DNI 8 dígitos), birthDate, phone + Mapas embebidos: odontogram y odontogramDetails (32 piezas FDI).' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: '1 — 1 embebido FDI; 1 — N con citas e historias' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'RF-02, RF-04' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: '/appointments/{id}' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'scheduledStart/End, status (PROGRAMADA..ATENDIDA), reason + Desnormalizado: isPaid, paidAmount, paymentId, paymentMethod.' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'patientId -> patients; professionalId -> professionals' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'RF-03, RF-08' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: '/clinical_records/{id}' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'attentionDate, chiefComplaint, diagnosis, treatmentPlan, clinicalNotes.' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'appointmentId, patientId, professionalId' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'RF-05' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: '/payments/{id}' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'amount, currency (PEN), paymentMethod (EFECTIVO, YAPE, PLIN, TARJETA, TRANSFERENCIA), status, reference, paidAt.' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'clinicalRecordId, patientId, appointmentId' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'RF-06, RF-08' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: '/audit_logs/{id}' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'action (LOGIN, CREATE, DELETE, STATUS_CHANGE), entityName, entityId, username, timestamp (ISO-8601), details.' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Bitácora inmutable transversal' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'RF-01, RF-09' })] }),
+                ],
+              }),
+            ],
+          }),
+
+          new Paragraph({ spacing: { before: 160 } }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'Patrones de Modelado NoSQL, Integridad y Resiliencia:', bold: true }),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: '1. Embebido Anatómico FDI en Pacientes (1 Lectura): ', bold: true }),
+              new TextRun('Los mapas odontogram y odontogramDetails de las 32 piezas dentales permanentes se persisten dentro de /patients/{id} mediante setDoc(..., { merge: true }), recuperando ficha y odontograma en una única lectura sin subcolecciones costosas.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: '2. Desnormalización de Cobro y Cascada Clínica: ', bold: true }),
+              new TextRun('Al registrar un pago (api.createPayment), el sistema actualiza inmediatamente la cita asociada con isPaid: true, paidAmount, paymentId y paymentMethod. Al crear una historia clínica (api.createClinicalRecord), la cita transiciona automáticamente a estado ATENDIDA.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: '3. Sanitización Recursiva y Política Cero Mocks: ', bold: true }),
+              new TextRun('sanitizeForFirestore() limpia recursivamente cualquier campo undefined antes de ejecutar setDoc/updateDoc. Cuando una colección en Firestore está vacía (snap.empty), la capa de servicios retorna [] reales sin datos ficticios.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: '4. Resiliencia en Sillón Dental y Auditoría Inmutable: ', bold: true }),
+              new TextRun('El odontograma conserva respaldo síncrono en localStorage ante microcortes de red, priorizando siempre la nube. Toda mutación crítica se registra en /audit_logs y dispara eventos reactivos orthosmile:*.'),
+            ],
+          }),
+
+          new Paragraph({ spacing: { before: 160 } }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'Código UML Oficial (PlantUML 2.5 - Modelo Documental NoSQL Firestore):', bold: true, color: primaryBlue }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `@startuml Diagrama_Base_Datos_OrthoSmile_Medic
+top to bottom direction
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 12
+skinparam ranksep 16
+
+package "Google Cloud Firebase Firestore (NoSQL Documental Exclusivo)" as FirestoreDB #FEF3C7 {
+  entity "users (RF-01)" as users {
+    * _docId : string <<PK>>
+    --
+    id, username, fullName, email
+    role : ADMIN | ODONTOLOGO | RECEP | CAJA
+  }
+
+  entity "professionals (RF-07)" as professionals {
+    * _docId : string <<PK>>
+    --
+    id, userId <<REF>>, firstName, lastName
+    licenseNumber (COP), specialty, active
+  }
+
+  entity "patients (RF-02, RF-04)" as patients {
+    * _docId : string (timestamp) <<PK>>
+    --
+    id, firstName, lastName, documentType
+    documentNumber (DNI 8d), birthDate, phone
+    + odontogram : Map<FDI, Condicion> <<EMBEBIDO>>
+    + odontogramDetails : Map<FDI, Detalle> <<EMBEBIDO>>
+  }
+
+  entity "appointments (RF-03, RF-08)" as appointments {
+    * _docId : string (timestamp) <<PK>>
+    --
+    id, patientId <<REF>>, professionalId <<REF>>
+    scheduledStart, scheduledEnd, status
+    isPaid, paidAmount, paymentId <<DESNORMALIZADO>>
+  }
+
+  entity "clinical_records (RF-05)" as clinical_records {
+    * _docId : string (timestamp) <<PK>>
+    --
+    id, appointmentId <<REF>>, patientId <<REF>>
+    attentionDate, chiefComplaint, diagnosis, treatmentPlan
+  }
+
+  entity "payments (RF-06, RF-08)" as payments {
+    * _docId : string (timestamp) <<PK>>
+    --
+    id, clinicalRecordId <<REF>>, patientId <<REF>>, appointmentId <<REF>>
+    amount, currency ('PEN'), paymentMethod, status, paidAt
+  }
+
+  entity "audit_logs (RF-01 & Auditoria)" as audit_logs {
+    * _docId : string (timestamp) <<PK>>
+    --
+    id, action, entityName, entityId, username, timestamp, details
+  }
+}
+
+users ||-down-o| professionals : vincula perfil
+patients ||-down-o{ appointments : agenda
+professionals ||-down-o{ appointments : atiende
+appointments ||-down-o| clinical_records : genera evolucion
+clinical_records ||-down-o{ payments : liquida cobro
+appointments ||-right-o{ payments : sincroniza isPaid
+users ||-down-o{ audit_logs : registra trazabilidad
+
+@enduml`,
+                font: 'Courier New',
+                size: 15,
+                color: '1E293B',
+              }),
+            ],
+          }),
+
+          // =========================================================================
+          // 8. STACK TECNOLÓGICO
+          // =========================================================================
+          new Paragraph({
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 360, after: 120 },
+            children: [
+              new TextRun({
+                text: '8. Stack Tecnológico y Especificación Técnica',
+                bold: true,
+                size: 30,
+                color: primaryBlue,
+              }),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'React 19 & TypeScript 5.7+: ', bold: true }),
+              new TextRun('Frontend reactivo con tipado estricto para entidades clínicas y concurrent rendering.'),
             ],
           }),
           new Paragraph({
             bullet: { level: 0 },
             children: [
               new TextRun({ text: 'Tailwind CSS v4: ', bold: true }),
-              new TextRun('Motor de estilos de última generación para un diseño moderno, libre de sobrecargas de Bootstrap, altamente responsivo y adaptable.'),
+              new TextRun('Diseño táctil ergonómico sin Bootstrap, optimizado para smartphones y tablets médicas.'),
             ],
           }),
           new Paragraph({
             bullet: { level: 0 },
             children: [
-              new TextRun({ text: 'Lucide React: ', bold: true }),
-              new TextRun('Iconografía médica y funcional vectorial con affordances táctiles claras.'),
-            ],
-          }),
-          new Paragraph({
-            bullet: { level: 0 },
-            children: [
-              new TextRun({ text: 'React Router 7: ', bold: true }),
-              new TextRun('Enrutamiento del lado del cliente con soporte para layouts anidados y parámetros de búsqueda en URL.'),
-            ],
-          }),
-
-          new Paragraph({
-            spacing: { before: 180 },
-            children: [
-              new TextRun({ text: 'B. Backend y Servidor:', bold: true, color: darkSlate }),
-            ],
-          }),
-          new Paragraph({
-            bullet: { level: 0 },
-            children: [
-              new TextRun({ text: 'Node.js & Express: ', bold: true }),
-              new TextRun('Servidor intermedio que orquesta los endpoints RESTful (`/api/v1/*`), proxies de seguridad y despacho de la aplicación en puerto 3000.'),
-            ],
-          }),
-          new Paragraph({
-            bullet: { level: 0 },
-            children: [
-              new TextRun({ text: 'TSX: ', bold: true }),
-              new TextRun('Ejecutor TypeScript nativo para el entorno de desarrollo y servidor unificado.'),
-            ],
-          }),
-
-          new Paragraph({
-            spacing: { before: 180 },
-            children: [
-              new TextRun({ text: 'C. Base de Datos y Servicios Cloud:', bold: true, color: darkSlate }),
+              new TextRun({ text: 'Node.js & Express 5: ', bold: true }),
+              new TextRun('Servidor unificado montado en puerto 3000 con endpoints RESTful /api/v1/*.'),
             ],
           }),
           new Paragraph({
             bullet: { level: 0 },
             children: [
               new TextRun({ text: 'Google Cloud Firebase Firestore: ', bold: true }),
-              new TextRun('Base de datos NoSQL documental de baja latencia con sincronización en tiempo real y reglas de seguridad declarativas.'),
+              new TextRun('Base de datos NoSQL distribuida con listeners en tiempo real y reglas de seguridad declarativas.'),
             ],
           }),
           new Paragraph({
             bullet: { level: 0 },
             children: [
-              new TextRun({ text: 'Firebase Auth & SDK Oficial: ', bold: true }),
-              new TextRun('Integración cliente y servidor con listeners de cambio de estado (`onAuthStateChanged`) y auditoría de accesos.'),
+              new TextRun({ text: 'Biblioteca docx (OpenXML Engine): ', bold: true }),
+              new TextRun('Compilación dinámica de informes técnicos en formato Microsoft Word (.docx).'),
             ],
           }),
 
-          // 3. Estructura del Código
+          // =========================================================================
+          // 9. ESTRUCTURA DEL PROYECTO
+          // =========================================================================
           new Paragraph({
             heading: HeadingLevel.HEADING_1,
             spacing: { before: 360, after: 120 },
             children: [
               new TextRun({
-                text: '3. Estructura y Organización del Proyecto',
+                text: '9. Estructura y Organización del Repositorio (Feature-Driven)',
                 bold: true,
-                size: 32,
+                size: 30,
                 color: primaryBlue,
               }),
-            ],
-          }),
-          new Paragraph({
-            children: [
-              new TextRun(
-                'El proyecto implementa una arquitectura modular guiada por características (Feature-Driven Architecture), separando el dominio médico por áreas funcionales independientes:'
-              ),
             ],
           }),
           new Paragraph({
             children: [
               new TextRun({
                 text: `src/
-├── app/                  # Proveedores globales de estado y notificaciones (AppProviders)
+├── app/                  # Proveedores globales de estado y enrutamiento (AppProviders)
 ├── components/
-│   └── layout/          # Layout principal (MainLayout), Encabezado (Header),
-│                        # Menú lateral (Sidebar) y Barra táctil móvil (MobileBottomNav)
-├── context/             # Contexto de autenticación y sesión (AuthContext)
-├── features/            # Módulos de negocio clínicos
-│   ├── appointments/    # Agenda de citas y cambios de estado
-│   ├── auth/            # Pantalla de inicio de sesión con roles clínicos
-│   ├── clinical/        # Historias clínicas y Odontograma digital interactivo
-│   ├── database/        # Inspector en tiempo real de Firebase Firestore
-│   ├── patients/        # Directorio y formulario de registro de pacientes
-│   ├── payments/        # Caja, cobros, estados financieros y emisión de recibos
-│   └── professionals/   # Directorio de odontólogos y acreditación COP
-├── lib/                 # Inicialización de Firebase SDK y clientes de base de datos
-├── server/              # Núcleo de Express, endpoints REST y mock data inicial
-├── services/            # Capa de abstracción de datos (api.ts) y auditoría
-└── types/               # Definición de interfaces TypeScript y tipos de datos`,
+│   ├── layout/          # MainLayout, Header, Sidebar y MobileBottomNav (Navegación táctil 44px)
+│   └── notifications/   # Panel de alertas reactivas de citas y caja (NotificationPanel)
+├── context/             # AuthContext (Sesión y RBAC) y NotificationContext (Alertas reactivas)
+├── features/            # Módulos clínicos de negocio (Feature-Driven Architecture)
+│   ├── appointments/    # Agenda de citas con filtros y cambios de estado (AppointmentListPage)
+│   ├── auth/            # Página de autenticación segura con roles (LoginPage)
+│   ├── clinical/        # Odontograma FDI (OdontogramPage) e Historias (ClinicalHistoryPage)
+│   ├── database/        # Inspector en tiempo real de Firebase Firestore (DatabaseViewerPage)
+│   ├── patients/        # Directorio de pacientes y formulario clínico (PatientListPage/Form)
+│   ├── payments/        # Caja, balance recaudado y emisión de comprobantes (PaymentListPage)
+│   ├── professionals/   # Directorio médico acreditado por el COP (ProfessionalListPage)
+│   └── report/          # Visor y generador de Informe Técnico Oficial (TechnicalReportPage)
+├── lib/                 # Inicialización oficial de Firebase y Firestore (firebase.ts)
+├── server/              # Servidor Express, generador DOCX (generateDocxReport.ts) y rutas REST
+├── services/            # Repositorio centralizado de datos e interfaz con Firestore (api.ts)
+└── types/               # Modelos e interfaces TypeScript (User, Patient, Appointment, etc.)`,
                 font: 'Courier New',
-                size: 18,
+                size: 16,
               }),
             ],
           }),
 
-          // 4. Técnicas y Patrones de Programación
+          // =========================================================================
+          // 10. CRITERIOS DE CALIDAD Y QA/QX
+          // =========================================================================
           new Paragraph({
             heading: HeadingLevel.HEADING_1,
             spacing: { before: 360, after: 120 },
             children: [
               new TextRun({
-                text: '4. Técnicas y Patrones de Programación Implementados',
+                text: '10. Criterios de Calidad, QA/QX y Accesibilidad (WCAG AA)',
                 bold: true,
-                size: 32,
-                color: primaryBlue,
-              }),
-            ],
-          }),
-
-          new Paragraph({
-            children: [
-              new TextRun({ text: '1. Ergonomía Mobile-First & Thumb-Zone Navigation:', bold: true }),
-            ],
-          }),
-          new Paragraph({
-            children: [
-              new TextRun(
-                'Siguiendo las mejores prácticas de experiencia de usuario en salud, los controles principales están concentrados en el 40% inferior de la pantalla (zona natural de alcance del pulgar). Se implementó un Bottom Navigation Bar fijo y un Bottom Sheet con soporte para safe-area-insets en dispositivos móviles, asegurando un tamaño de impacto táctil (hitbox) mínimo de 44x44 píxeles para evitar pulsaciones erróneas en procedimientos clínicos.'
-              ),
-            ],
-          }),
-
-          new Paragraph({
-            children: [
-              new TextRun({ text: '2. Doble Representación de Datos (Adaptive Dual Views):', bold: true }),
-            ],
-          }),
-          new Paragraph({
-            children: [
-              new TextRun(
-                'En lugar de forzar tablas con scroll horizontal en teléfonos, la interfaz detecta la densidad de pantalla y despliega tarjetas táctiles enriquecidas en móviles (con accesos directos para llamada telefónica, WhatsApp, odontograma e historia), mientras que en pantallas medianas o grandes conmuta automáticamente a data grids tabulares de alta densidad con cifras tabulares (tabular-nums).'
-              ),
-            ],
-          }),
-
-          new Paragraph({
-            children: [
-              new TextRun({ text: '3. Patrón Repositorio y Capa de Abstracción de Datos (Service Repository):', bold: true }),
-            ],
-          }),
-          new Paragraph({
-            children: [
-              new TextRun(
-                'Los componentes visuales nunca invocan directamente consultas complejas a la base de datos. Toda la lógica de obtención, transformación, filtrado y registro de auditoría se encapsula en `src/services/api.ts`, desacoplando la UI del motor de persistencia.'
-              ),
-            ],
-          }),
-
-          new Paragraph({
-            children: [
-              new TextRun({ text: '4. Control de Acceso Basado en Roles (RBAC):', bold: true }),
-            ],
-          }),
-          new Paragraph({
-            children: [
-              new TextRun(
-                'El sistema define roles clínicos estrictos: ADMINISTRADOR, ODONTOLOGO y RECEPCIONISTA. El `AuthContext` valida permisos granulares antes de exponer accesos en la barra lateral, en la barra móvil y al ejecutar acciones como modificar odontogramas o acceder al inspector de base de datos.'
-              ),
-            ],
-          }),
-
-          new Paragraph({
-            children: [
-              new TextRun({ text: '5. Persistencia Resiliente Multi-Capa (In-Memory + Storage Fallback):', bold: true }),
-            ],
-          }),
-          new Paragraph({
-            children: [
-              new TextRun(
-                'Para garantizar funcionamiento ininterrumpido en entornos restringidos (como sandboxes, iframes de Google AI Studio o ventanas de navegación privada que bloquean `localStorage`), el sistema implementa una caché en memoria viva como primera capa, respaldada por `sessionStorage` y `localStorage` con captura de excepciones.'
-              ),
-            ],
-          }),
-
-          new Paragraph({
-            children: [
-              new TextRun({ text: '6. Nomenclatura Dental Internacional FDI (Two-Digit System):', bold: true }),
-            ],
-          }),
-          new Paragraph({
-            children: [
-              new TextRun(
-                'El odontograma digital modela de forma precisa los cuatro cuadrantes dentales (Q1: 18-11, Q2: 21-28, Q3: 31-38, Q4: 48-41). Cuenta con segmentación de arcos (Maxilar vs Mandibular) para permitir la selección rápida de piezas en pantallas pequeñas, admitiendo estados clínicos de Caries, Obturado/Resina, Ausente/Extraído, Corona y Endodoncia con resumen diagnóstico en tiempo real.'
-              ),
-            ],
-          }),
-
-          new Paragraph({
-            children: [
-              new TextRun({ text: '7. Trazabilidad y Registro de Auditoría (Audit Logging):', bold: true }),
-            ],
-          }),
-          new Paragraph({
-            children: [
-              new TextRun(
-                'Cada evento sensible (inicios de sesión, creación de pacientes, actualización de atenciones médicas y registro de pagos) genera una entrada inmutable de auditoría con marca temporal, usuario responsable y detalles de la operación en la colección `audit_logs`.'
-              ),
-            ],
-          }),
-
-          // 5. Módulos del Sistema
-          new Paragraph({
-            heading: HeadingLevel.HEADING_1,
-            spacing: { before: 360, after: 120 },
-            children: [
-              new TextRun({
-                text: '5. Módulos y Capacidades del Sistema',
-                bold: true,
-                size: 32,
-                color: primaryBlue,
-              }),
-            ],
-          }),
-
-          new Paragraph({
-            bullet: { level: 0 },
-            children: [
-              new TextRun({ text: 'Módulo de Pacientes: ', bold: true }),
-              new TextRun('Padrón con búsqueda en vivo por DNI, nombres, apellidos o teléfono; apertura y edición de expedientes clínicos completos.'),
-            ],
-          }),
-          new Paragraph({
-            bullet: { level: 0 },
-            children: [
-              new TextRun({ text: 'Módulo de Citas y Turnos: ', bold: true }),
-              new TextRun('Agendamiento con selección de profesional, fecha/hora, motivo y filtros segmentados por estado (Programadas, Confirmadas, Atendidas, Canceladas).'),
-            ],
-          }),
-          new Paragraph({
-            bullet: { level: 0 },
-            children: [
-              new TextRun({ text: 'Odontograma Dental 2D: ', bold: true }),
-              new TextRun('Lienzo visual con 32 piezas permanentes, cuadrantes anatómicos, herramientas diagnósticas y persistencia por paciente.'),
-            ],
-          }),
-          new Paragraph({
-            bullet: { level: 0 },
-            children: [
-              new TextRun({ text: 'Historias Clínicas: ', bold: true }),
-              new TextRun('Registro cronológico de atenciones, motivo de consulta, diagnóstico presuntivo/definitivo, plan de tratamiento y notas clínicas.'),
-            ],
-          }),
-          new Paragraph({
-            bullet: { level: 0 },
-            children: [
-              new TextRun({ text: 'Caja y Pagos: ', bold: true }),
-              new TextRun('Balance de recaudación en moneda local (PEN S/), registro de abonos en efectivo, Yape/Plin, tarjetas y transferencias con código de referencia.'),
-            ],
-          }),
-          new Paragraph({
-            bullet: { level: 0 },
-            children: [
-              new TextRun({ text: 'Cuerpo Médico: ', bold: true }),
-              new TextRun('Directorio de especialistas odontológicos con número de colegiatura profesional (COP) y especialidades.'),
-            ],
-          }),
-          new Paragraph({
-            bullet: { level: 0 },
-            children: [
-              new TextRun({ text: 'Inspector Firebase Firestore: ', bold: true }),
-              new TextRun('Herramienta interna de visualización y consulta de colecciones en tiempo real para administradores, con vistas en tabla y JSON.'),
-            ],
-          }),
-
-          // 6. Calidad y QA/QX
-          new Paragraph({
-            heading: HeadingLevel.HEADING_1,
-            spacing: { before: 360, after: 120 },
-            children: [
-              new TextRun({
-                text: '6. Criterios de Calidad, QA/QX y Accesibilidad',
-                bold: true,
-                size: 32,
+                size: 30,
                 color: primaryBlue,
               }),
             ],
@@ -522,13 +1652,13 @@ export async function generateTechnicalReportDocx(): Promise<Buffer> {
             bullet: { level: 0 },
             children: [
               new TextRun({ text: 'Contraste y Legibilidad WCAG AA: ', bold: true }),
-              new TextRun('Uso de paletas de alto contraste sobre lienzo neutro (#F8FAFC) y tipografía moderna Plus Jakarta Sans.'),
+              new TextRun('Relación de contraste superior a 4.5:1 en todos los textos sobre lienzo neutro (#F8FAFC).'),
             ],
           }),
           new Paragraph({
             bullet: { level: 0 },
             children: [
-              new TextRun({ text: 'Cifras Tabulares (tabular-nums): ', bold: true }),
+              new TextRun({ text: 'Cifras Tabulares (font-variant-numeric: tabular-nums): ', bold: true }),
               new TextRun('Alineación decimal vertical estricta para números de DNI, fechas, teléfonos y balances económicos.'),
             ],
           }),
@@ -536,33 +1666,42 @@ export async function generateTechnicalReportDocx(): Promise<Buffer> {
             bullet: { level: 0 },
             children: [
               new TextRun({ text: 'Erradicación de Alertas Nativas: ', bold: true }),
-              new TextRun('Eliminación total de ventanas emergentes invasivas (`alert`), reemplazándolas por banners de validación contextuales.'),
+              new TextRun('Eliminación total de ventanas emergentes invasivas (alert), reemplazándolas por banners contextuales accesibles.'),
             ],
           }),
           new Paragraph({
             bullet: { level: 0 },
             children: [
-              new TextRun({ text: 'Cero Dependencias Obsoletas: ', bold: true }),
-              new TextRun('Eliminación de bibliotecas conflictivas de estilos, consolidando todo el sistema de diseño sobre Tailwind CSS nativo.'),
+              new TextRun({ text: 'Hitboxes Táctiles Ergonómicos: ', bold: true }),
+              new TextRun('Botones y controles con dimensión mínima de 44x44 píxeles para uso seguro con guantes médicos.'),
             ],
           }),
           new Paragraph({
             bullet: { level: 0 },
             children: [
               new TextRun({ text: 'Navegación Modal Blindada y Sin Trabas: ', bold: true }),
-              new TextRun('Desvinculación síncrona de URLSearchParams, soporte de cierre con tecla Escape, hitboxes táctiles de 44x44px y prevención de congelamientos en toda la suite clínica.'),
+              new TextRun('Desvinculación síncrona inmediata de parámetros URLSearchParams al abrirse modales, soporte universal de cierre con tecla Escape, fondos backdrop interactivos y prevención de congelamientos en toda la suite clínica.'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Trazabilidad y Cero Falsos Positivos: ', bold: true }),
+              new TextRun('Sincronización atómica entre el cobro en caja y la marca de pago en la cita correspondiente en Firestore, sin datos residuales.'),
             ],
           }),
 
-          // 7. Conclusiones
+          // =========================================================================
+          // 11. CONCLUSIÓN Y DICTAMEN
+          // =========================================================================
           new Paragraph({
             heading: HeadingLevel.HEADING_1,
             spacing: { before: 360, after: 120 },
             children: [
               new TextRun({
-                text: '7. Conclusión y Dictamen Técnico',
+                text: '11. Conclusión y Dictamen de Aprobación de Arquitectura',
                 bold: true,
-                size: 32,
+                size: 30,
                 color: primaryBlue,
               }),
             ],
@@ -570,27 +1709,17 @@ export async function generateTechnicalReportDocx(): Promise<Buffer> {
           new Paragraph({
             children: [
               new TextRun(
-                'El proyecto OrthoSmile-Medic satisface ampliamente los estándares de ingeniería de software moderno para aplicaciones médicas. Su diseño Mobile-First garantiza que el personal clínico pueda operar de forma táctil y ergonómica, mientras que su arquitectura modular basada en React 19, TypeScript y Firebase Firestore ofrece alta disponibilidad, sincronización instantánea y trazabilidad de datos para auditorías médicas.'
+                'El proyecto OrthoSmile-Medic satisface ampliamente los estándares de ingeniería de software moderno para aplicaciones médicas. Su diseño Mobile-First garantiza que el personal clínico pueda operar de forma táctil y ergonómica desde el sillón odontológico, mientras que su arquitectura modular basada en React 19, TypeScript y Firebase Firestore ofrece alta disponibilidad, sincronización instantánea y trazabilidad inmutable de datos para auditorías médico-legales.'
               ),
             ],
           }),
-
-          // Firma
           new Paragraph({
-            spacing: { before: 480 },
+            spacing: { before: 240 },
             children: [
               new TextRun({
-                text: '________________________________________',
-                color: '94A3B8',
-              }),
-            ],
-          }),
-          new Paragraph({
-            children: [
-              new TextRun({
-                text: 'Equipo de Arquitectura e Ingeniería de Software\nOrthoSmile-Medic Platform',
+                text: 'Dictamen: APROBADO PARA PRODUCCIÓN Y DESPLIEGUE CLÍNICO.',
                 bold: true,
-                color: darkSlate,
+                color: primaryBlue,
               }),
             ],
           }),

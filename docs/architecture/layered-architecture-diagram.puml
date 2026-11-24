@@ -1,0 +1,42 @@
+@startuml Diagrama_Capas_OrthoSmile_Medic
+top to bottom direction
+skinparam packageStyle rectangle
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 10
+skinparam ranksep 16
+
+package "Capa 1: Presentación (UI / View Layer - React 19)" as Layer1 #E0F2FE {
+  [Vistas Táctiles 44px (MobileBottomNav) & Desktop Grids] as UIComp1
+  [Odontograma 2D FDI (RF-04) & Modales Blindados] as UIComp2
+  [Formularios Clínicos: Pacientes (RF-02), Citas (RF-03), Caja (RF-06)] as UIComp3
+}
+
+package "Capa 2: Aplicación y Eventos (Application Layer)" as Layer2 #EEF2FF {
+  [AuthContext (RBAC: RF-01) & NotificationContext (Alertas: RF-08)] as AppCtx
+  [Client EventBus Desacoplado (orthosmile:*)] as AppBus
+}
+
+package "Capa 3: Dominio y Repositorio (Domain & Service Layer)" as Layer3 #F5F3FF {
+  [Validador DNI (RF-02) · Motor FDI (RF-04) · Motor Boletas (RF-06)] as DomainRules
+  [Capa de Repositorio Centralizada (src/services/api.ts)] as DomainRepo
+}
+
+package "Capa 4: API Gateway y Transporte (Transport Layer)" as Layer4 #ECFDF5 {
+  [Express 5 Server (:3000) · Router REST /api/v1/* · Generador DOCX (RF-10)] as TransportSvc
+}
+
+package "Capa 5: Persistencia Única (Google Cloud Firebase)" as Layer5 #FEF3C7 {
+  database "Google Cloud Firebase Firestore (NoSQL Tiempo Real)" as FirestoreDB {
+    [Colecciones: patients, appointments, clinical_records, payments, professionals, audit_logs] as Colls
+  }
+}
+
+Layer1 -down-> Layer2 : Acciones de Usuario / Custom Hooks
+Layer2 -down-> Layer3 : Métodos de Repositorio Tipados
+Layer3 -down-> Layer4 : DTOs vía HTTP / API Gateway
+Layer3 -down-> Layer5 : Persistencia Directa NoSQL (Firebase SDK)
+
+@enduml

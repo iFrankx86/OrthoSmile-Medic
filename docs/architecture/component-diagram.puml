@@ -1,0 +1,48 @@
+@startuml Diagrama_Componentes_OrthoSmile_Medic
+top to bottom direction
+skinparam componentStyle uml2
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 10
+skinparam ranksep 16
+
+package "Frontend Modules (React 19 SPA / PWA)" as FrontendTier {
+  [AppRouter & MainLayout] as Router
+  
+  package "Módulos Clínicos (RF-01 al RF-10)" as Modules {
+    [Auth (RF-01) · Pacientes (RF-02) · Citas (RF-03)] as ModGroup1
+    [Odontograma (RF-04) · Historias (RF-05) · Caja (RF-06)] as ModGroup2
+    [Médicos (RF-07) · Alertas (RF-08) · Inspector (RF-09) · Informe (RF-10)] as ModGroup3
+  }
+
+  interface "IServices (Auth, Patients, Appointments, Billing, etc.)" as IServices
+}
+
+package "Event System & Service Layer" as MidTier {
+  [Client EventBus (orthosmile:*)] as EventBus
+  [ApiService Router (src/services/api.ts)] as ApiService
+}
+
+package "Backend Runtime (Node.js + Express 5)" as BackendTier {
+  [API REST Gateway (/api/v1/*) · Generador DOCX] as CoreApp
+}
+
+cloud "Google Cloud Firebase (ÚNICA PLATAFORMA)" as CloudTier {
+  database "Firebase Firestore (NoSQL Tiempo Real)" as Firestore {
+    [patients · appointments · clinical_records · payments · professionals · audit_logs] as Collections
+  }
+}
+
+Router -down-> Modules
+Modules .down.> IServices : consume
+IServices -- ApiService
+
+Modules -down-> EventBus : emite / escucha eventos
+EventBus -down-> Modules : sincronización reactiva
+
+ApiService -down-> Firestore : <<protocol>> gRPC / HTTPS (NoSQL)
+ApiService -down-> CoreApp : <<protocol>> HTTP Fetch
+
+@enduml
