@@ -1455,7 +1455,176 @@ DIAPOSITIVA DE PRESENTACIÓN PPT (16:9) · FORMATO EJECUTIVO DE ARQUITECTURA
           new Paragraph({ spacing: { before: 160 } }),
           new Paragraph({
             children: [
-              new TextRun({ text: 'Código UML Oficial (PlantUML 2.5 - Modelo Documental NoSQL Firestore):', bold: true, color: primaryBlue }),
+              new TextRun({ text: 'Arquitectura de Índices de Firestore (firestore.indexes.json):', bold: true, color: primaryBlue }),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Índices Automáticos de Campo Único (Single-Field Auto): ', bold: true }),
+              new TextRun('Firestore indexa automáticamente campos escalares clave: patients (documentNumber, createdAt, active), appointments (patientId, professionalId, scheduledStart, status, isPaid), clinical_records (patientId, appointmentId, attentionDate), payments (patientId, status, paidAt) y audit_logs (entityName, username, timestamp).'),
+            ],
+          }),
+          new Paragraph({
+            bullet: { level: 0 },
+            children: [
+              new TextRun({ text: 'Exenciones de Indexación (Field Overrides): ', bold: true }),
+              new TextRun('Se excluyen de indexación automática patients.odontogram.* (evita 32 índices dinámicos por pieza FDI), patients.odontogramDetails.*, audit_logs.details, appointments.notes y clinicalNotes para optimizar costos de escritura y latencia.'),
+            ],
+          }),
+          new Paragraph({ spacing: { before: 80 } }),
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: [
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: 22, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'ID Índice Compuesto', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 16, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Colección', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 32, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Campos y Dirección', bold: true })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 30, type: WidthType.PERCENTAGE },
+                    shading: { fill: subtleGray, type: ShadingType.CLEAR },
+                    borders: cellBorder,
+                    children: [new Paragraph({ children: [new TextRun({ text: 'Consulta Clínica Optimizada', bold: true })] })],
+                  }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'idx_patients_active' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'patients' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'active ASC, createdAt DESC' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Listado activo reciente (RF-02)' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'idx_patients_dni' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'patients' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'documentType ASC, documentNumber ASC' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Validación exacta de DNI (RF-02)' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'idx_appt_prof_date' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'appointments' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'professionalId ASC, scheduledStart ASC' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Agenda por odontólogo (RF-03)' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'idx_appt_pat_date' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'appointments' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'patientId ASC, scheduledStart DESC' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Historial de citas por paciente (RF-03)' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'idx_appt_alert_debt' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'appointments' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'status ASC, isPaid ASC, scheduledStart ASC' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Alertas de citas por cobrar (RF-08)' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'idx_clin_pat_hist' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'clinical_records' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'patientId ASC, attentionDate DESC' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Evolución clínica cronológica (RF-05)' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'idx_pay_pat_date' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'payments' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'patientId ASC, paidAt DESC' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Estado de cuenta y boletas (RF-06)' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'idx_pay_status_date' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'payments' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'status ASC, paidAt DESC' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Cierre de caja diaria PEN (RF-06)' })] }),
+                ],
+              }),
+              new TableRow({
+                children: [
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'idx_audit_entity' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'audit_logs' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'entityName ASC, timestamp DESC' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Bitácora por entidad y fecha (RF-01/09)' })] }),
+                ],
+              }),
+            ],
+          }),
+
+          new Paragraph({ spacing: { before: 160 } }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'Estructura Real de los Documentos en Firestore (JSON Canónico):', bold: true, color: primaryBlue }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `// 1. /patients/1730059200123 (Mapas FDI embebidos en el documento paciente)
+{
+  "id": 1730059200123, "firstName": "Lucía", "lastName": "Mendoza Quispe",
+  "documentType": "DNI", "documentNumber": "72458910", "birthDate": "1996-04-12",
+  "phone": "987654321", "active": true,
+  "createdAt": "2026-10-27T14:20:00.123Z", "updatedAt": "2026-10-27T16:45:10.000Z",
+  "odontogram": { "18": "CARIES", "16": "CURADO", "11": "ORTODONCIA", "36": "ENDODONCIA" },
+  "odontogramDetails": {
+    "18": { "condition": "CARIES", "surfaces": ["O", "M"], "notes": "Caries dentinaria profunda" }
+  }
+}
+
+// 2. /appointments/1730059310450 (Desnormalización de resumen de cobro)
+{
+  "id": 1730059310450, "patientId": 1730059200123, "professionalId": 1,
+  "scheduledStart": "2026-10-27T16:00:00.000Z", "scheduledEnd": "2026-10-27T16:45:00.000Z",
+  "status": "ATENDIDA", "reason": "Control de Brackets + Evaluación Pieza 18",
+  "isPaid": true, "paidAmount": 120, "paymentId": 1730061100999,
+  "paymentMethod": "YAPE", "paymentReference": "B001-061100"
+}
+
+// 3. /clinical_records/1730060900321 & /payments/1730061100999
+{
+  "clinical_record": { "id": 1730060900321, "appointmentId": 1730059310450, "patientId": 1730059200123, "diagnosis": "Caries pieza 18", "treatmentPlan": "Restauración resina" },
+  "payment": { "id": 1730061100999, "clinicalRecordId": 1730060900321, "amount": 120, "currency": "PEN", "paymentMethod": "YAPE", "status": "PAGADO" }
+}`,
+                font: 'Courier New',
+                size: 15,
+                color: '1E293B',
+              }),
+            ],
+          }),
+
+          new Paragraph({ spacing: { before: 160 } }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'Código UML Oficial 7.A (PlantUML 2.5 - Modelo Entidad-Relación Documental Firestore):', bold: true, color: primaryBlue }),
             ],
           }),
           new Paragraph({
@@ -1474,62 +1643,246 @@ package "Google Cloud Firebase Firestore (NoSQL Documental Exclusivo)" as Firest
   entity "users (RF-01)" as users {
     * _docId : string <<PK>>
     --
-    id, username, fullName, email
-    role : ADMIN | ODONTOLOGO | RECEP | CAJA
+    id : number
+    username : string <<AutoIndex>>
+    fullName : string
+    role : ADMINISTRADOR | ODONTOLOGO | RECEPCIONISTA | CAJA <<AutoIndex>>
+    email : string
+    active : boolean
+    createdAt : ISO8601
   }
 
   entity "professionals (RF-07)" as professionals {
-    * _docId : string <<PK>>
+    * _docId : string (timestamp) <<PK>>
     --
-    id, userId <<REF>>, firstName, lastName
-    licenseNumber (COP), specialty, active
+    id : number
+    userId : number <<REF users>>
+    firstName : string
+    lastName : string
+    licenseNumber : string (COP) <<AutoIndex>>
+    specialty : string
+    phone : string?
+    active : boolean <<AutoIndex>>
   }
 
   entity "patients (RF-02, RF-04)" as patients {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
-    id, firstName, lastName, documentType
-    documentNumber (DNI 8d), birthDate, phone
-    + odontogram : Map<FDI, Condicion> <<EMBEBIDO>>
-    + odontogramDetails : Map<FDI, Detalle> <<EMBEBIDO>>
+    id : number
+    firstName : string
+    lastName : string
+    documentType : DNI | PASSPORT | OTHER
+    documentNumber : string (8 digitos) <<CompositeIdx>>
+    birthDate : YYYY-MM-DD
+    email / phone / address : string?
+    active : boolean <<CompositeIdx>>
+    createdAt : ISO8601 <<CompositeIdx>>
+    updatedAt : ISO8601
+    --
+    + odontogram : Map<FDI, ToothCondition> <<Embedded / IndexExempt>>
+    + odontogramDetails : Map<FDI, ToothDetail> <<Embedded / IndexExempt>>
   }
 
   entity "appointments (RF-03, RF-08)" as appointments {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
-    id, patientId <<REF>>, professionalId <<REF>>
-    scheduledStart, scheduledEnd, status
-    isPaid, paidAmount, paymentId <<DESNORMALIZADO>>
+    id : number
+    patientId : number <<REF / CompositeIdx>>
+    professionalId : number <<REF / CompositeIdx>>
+    scheduledStart : ISO8601 <<CompositeIdx>>
+    scheduledEnd : ISO8601
+    status : PROGRAMADA | CONFIRMADA | ATENDIDA | CANCELADA | NO_ASISTIO <<CompositeIdx>>
+    reason / notes : string
+    isPaid : boolean <<Denormalized / CompositeIdx>>
+    paidAmount : number <<Denormalized>>
+    paymentId : number <<REF payments>>
+    paymentMethod / paymentReference : string?
+    createdAt / updatedAt : ISO8601
   }
 
   entity "clinical_records (RF-05)" as clinical_records {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
-    id, appointmentId <<REF>>, patientId <<REF>>
-    attentionDate, chiefComplaint, diagnosis, treatmentPlan
+    id : number
+    appointmentId : number <<REF / AutoIndex>>
+    patientId : number <<REF / CompositeIdx>>
+    professionalId : number <<REF>>
+    attentionDate : ISO8601 <<CompositeIdx>>
+    chiefComplaint : string
+    diagnosis / treatmentPlan / clinicalNotes : string
+    createdAt / updatedAt : ISO8601
   }
 
   entity "payments (RF-06, RF-08)" as payments {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
-    id, clinicalRecordId <<REF>>, patientId <<REF>>, appointmentId <<REF>>
-    amount, currency ('PEN'), paymentMethod, status, paidAt
+    id : number
+    clinicalRecordId : number <<REF>>
+    patientId : number <<REF / CompositeIdx>>
+    appointmentId : number <<REF>>
+    amount : number
+    currency : 'PEN'
+    paymentMethod : EFECTIVO | YAPE | PLIN | TARJETA | TRANSFERENCIA
+    status : PENDIENTE | PARCIAL | PAGADO | COMPLETADO | ANULADO <<CompositeIdx>>
+    reference / notes : string?
+    paidAt : ISO8601 <<CompositeIdx>>
+    createdAt / updatedAt : ISO8601
   }
 
   entity "audit_logs (RF-01 & Auditoria)" as audit_logs {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
-    id, action, entityName, entityId, username, timestamp, details
+    id : number
+    action : LOGIN | CREATE | DELETE | STATUS_CHANGE
+    entityName : string <<CompositeIdx>>
+    entityId : string | number
+    username : string <<CompositeIdx>>
+    timestamp : ISO8601 <<CompositeIdx>>
+    details : string <<IndexExempt>>
   }
 }
 
-users ||-down-o| professionals : vincula perfil
-patients ||-down-o{ appointments : agenda
-professionals ||-down-o{ appointments : atiende
+users ||-down-o| professionals : vincula perfil (userId)
+patients ||-down-o{ appointments : agenda (patientId)
+professionals ||-down-o{ appointments : atiende (professionalId)
 appointments ||-down-o| clinical_records : genera evolucion
 clinical_records ||-down-o{ payments : liquida cobro
 appointments ||-right-o{ payments : sincroniza isPaid
 users ||-down-o{ audit_logs : registra trazabilidad
+
+@enduml`,
+                font: 'Courier New',
+                size: 15,
+                color: '1E293B',
+              }),
+            ],
+          }),
+
+          new Paragraph({ spacing: { before: 160 } }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'Código UML Oficial 7.B (PlantUML 2.5 - Índices de Firestore y Estructura Real de Documentos):', bold: true, color: primaryBlue }),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `@startuml Firestore_Indices_y_Estructura_Real_OrthoSmile
+top to bottom direction
+skinparam classAttributeIconSize 0
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 12
+skinparam ranksep 16
+
+package "1. Estructura Real de Documentos en Firestore (JSON Document Tree)" as RealDocs #E0F2FE {
+  class "patients/{timestampId}" as DocPatient <<Root Collection>> {
+    +_docId : string = "1730059200123"
+    +id : number
+    +firstName : string
+    +lastName : string
+    +documentType : "DNI" | "PASSPORT" | "OTHER"
+    +documentNumber : string (8 digits)
+    +birthDate : string ("YYYY-MM-DD")
+    +email / phone / address : string?
+    +active : boolean
+    +createdAt / updatedAt : ISO8601
+    +odontogram : Map<FDI_Key, ToothCondition>
+    +odontogramDetails : Map<FDI_Key, ToothDetail>
+  }
+
+  class "odontogram (Embedded Map)" as SubOdontogram <<Nested Object>> {
+    +"18" : "CARIES"
+    +"16" : "CURADO"
+    +"11" : "ORTODONCIA"
+    +"36" : "ENDODONCIA"
+    .. 32 FDI keys (18..11, 21..28, 48..41, 31..38) ..
+  }
+
+  class "ToothDetail (odontogramDetails[tooth])" as SubToothDetail <<Nested Object>> {
+    +condition : ToothCondition
+    +surfaces : string[] ("M","D","O","V","L")
+    +notes : string
+  }
+
+  class "appointments/{timestampId}" as DocAppt <<Root Collection>> {
+    +_docId : string = "1730059310450"
+    +id / patientId / professionalId : number
+    +scheduledStart / scheduledEnd : ISO8601
+    +status : PROGRAMADA|CONFIRMADA|ATENDIDA|CANCELADA
+    +reason / notes : string
+    -- Campos Desnormalizados de Caja --
+    +isPaid : boolean
+    +paidAmount : number
+    +paymentId : number
+    +paymentMethod / paymentReference : string
+  }
+
+  class "clinical_records/{timestampId}" as DocClinical <<Root Collection>> {
+    +_docId : string
+    +id / appointmentId / patientId / professionalId : number
+    +attentionDate : ISO8601
+    +chiefComplaint / diagnosis / treatmentPlan : string
+    +clinicalNotes : string
+  }
+
+  class "payments/{timestampId}" as DocPayment <<Root Collection>> {
+    +_docId : string
+    +id / clinicalRecordId / patientId / appointmentId : number
+    +amount : number
+    +currency : "PEN"
+    +paymentMethod : EFECTIVO|YAPE|PLIN|TARJETA|TRANSFERENCIA
+    +status : PENDIENTE|PARCIAL|PAGADO|COMPLETADO|ANULADO
+    +reference / notes : string
+    +paidAt / createdAt / updatedAt : ISO8601
+  }
+
+  class "professionals | users | audit_logs" as DocSupport <<Support Collections>> {
+    +professionals : {id, userId, licenseNumber COP, specialty, active}
+    +users : {id, username, fullName, role, email, active}
+    +audit_logs : {id, action, entityName, entityId, username, timestamp, details}
+  }
+
+  DocPatient *-- "1" SubOdontogram : embebe estado FDI
+  DocPatient *-- "0..32" SubToothDetail : detalla caras y notas
+  DocPatient "1" o-- "0..*" DocAppt : patientId
+  DocAppt "1" o-- "0..1" DocClinical : appointmentId
+  DocAppt "1" o-- "0..1" DocPayment : sincroniza isPaid
+}
+
+package "2. Arquitectura de Indices Firestore (firestore.indexes.json)" as Indexes #FEF3C7 {
+  class "Indices Automaticos de Campo Unico" as AutoIndexes <<Single-Field Auto>> {
+    +patients : documentNumber, createdAt, active
+    +appointments : patientId, professionalId, scheduledStart, status
+    +clinical_records : patientId, appointmentId, attentionDate
+    +payments : patientId, status, paidAt
+    +professionals : licenseNumber, active
+    +audit_logs : entityName, username, timestamp
+  }
+
+  class "Indices Compuestos (Consultas Multi-Campo)" as CompIndexes <<Composite Index>> {
+    +idx_patients_active : patients (active ASC, createdAt DESC)
+    +idx_patients_dni : patients (documentType ASC, documentNumber ASC)
+    +idx_appt_prof_date : appointments (professionalId ASC, scheduledStart ASC)
+    +idx_appt_pat_date : appointments (patientId ASC, scheduledStart DESC)
+    +idx_appt_alert_debt : appointments (status ASC, isPaid ASC, scheduledStart ASC)
+    +idx_clin_pat_hist : clinical_records (patientId ASC, attentionDate DESC)
+    +idx_pay_pat_date : payments (patientId ASC, paidAt DESC)
+    +idx_pay_status_date : payments (status ASC, paidAt DESC)
+    +idx_audit_entity : audit_logs (entityName ASC, timestamp DESC)
+  }
+
+  class "Exenciones de Indexacion (Field Overrides)" as ExemptIndexes <<Index Exempt>> {
+    -patients.odontogram.* : NO INDEXADO (evita 32 entradas por diente)
+    -patients.odontogramDetails.* : NO INDEXADO (mapas + array surfaces)
+    -audit_logs.details : NO INDEXADO (texto libre auditoria)
+    -appointments.notes / clinicalNotes : NO INDEXADO (texto largo)
+  }
+}
+
+RealDocs -down-> Indexes : Optimizado mediante reglas de indexacion
 
 @enduml`,
                 font: 'Courier New',

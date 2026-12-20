@@ -1,0 +1,118 @@
+@startuml Firestore_Indices_y_Estructura_Real_OrthoSmile
+top to bottom direction
+skinparam classAttributeIconSize 0
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 12
+skinparam ranksep 16
+
+package "1. Estructura Real de Documentos en Firestore (JSON Document Tree)" as RealDocs #E0F2FE {
+  class "patients/{timestampId}" as DocPatient <<Root Collection>> {
+    +_docId : string = "1730059200123"
+    +id : number
+    +firstName : string
+    +lastName : string
+    +documentType : "DNI" | "PASSPORT" | "OTHER"
+    +documentNumber : string (8 digits)
+    +birthDate : string ("YYYY-MM-DD")
+    +email / phone / address : string?
+    +active : boolean
+    +createdAt / updatedAt : ISO8601
+    +odontogram : Map<FDI_Key, ToothCondition>
+    +odontogramDetails : Map<FDI_Key, ToothDetail>
+  }
+
+  class "odontogram (Embedded Map)" as SubOdontogram <<Nested Object>> {
+    +"18" : "CARIES"
+    +"16" : "CURADO"
+    +"11" : "ORTODONCIA"
+    +"36" : "ENDODONCIA"
+    .. 32 FDI keys (18..11, 21..28, 48..41, 31..38) ..
+  }
+
+  class "ToothDetail (odontogramDetails[tooth])" as SubToothDetail <<Nested Object>> {
+    +condition : ToothCondition
+    +surfaces : string[] ("M","D","O","V","L")
+    +notes : string
+  }
+
+  class "appointments/{timestampId}" as DocAppt <<Root Collection>> {
+    +_docId : string = "1730059310450"
+    +id / patientId / professionalId : number
+    +scheduledStart / scheduledEnd : ISO8601
+    +status : PROGRAMADA|CONFIRMADA|ATENDIDA|CANCELADA
+    +reason / notes : string
+    -- Campos Desnormalizados de Caja --
+    +isPaid : boolean
+    +paidAmount : number
+    +paymentId : number
+    +paymentMethod / paymentReference : string
+  }
+
+  class "clinical_records/{timestampId}" as DocClinical <<Root Collection>> {
+    +_docId : string
+    +id / appointmentId / patientId / professionalId : number
+    +attentionDate : ISO8601
+    +chiefComplaint / diagnosis / treatmentPlan : string
+    +clinicalNotes : string
+  }
+
+  class "payments/{timestampId}" as DocPayment <<Root Collection>> {
+    +_docId : string
+    +id / clinicalRecordId / patientId / appointmentId : number
+    +amount : number
+    +currency : "PEN"
+    +paymentMethod : EFECTIVO|YAPE|PLIN|TARJETA|TRANSFERENCIA
+    +status : PENDIENTE|PARCIAL|PAGADO|COMPLETADO|ANULADO
+    +reference / notes : string
+    +paidAt / createdAt / updatedAt : ISO8601
+  }
+
+  class "professionals | users | audit_logs" as DocSupport <<Support Collections>> {
+    +professionals : {id, userId, licenseNumber COP, specialty, active}
+    +users : {id, username, fullName, role, email, active}
+    +audit_logs : {id, action, entityName, entityId, username, timestamp, details}
+  }
+
+  DocPatient *-- "1" SubOdontogram : embebe estado FDI
+  DocPatient *-- "0..32" SubToothDetail : detalla caras y notas
+  DocPatient "1" o-- "0..*" DocAppt : patientId
+  DocAppt "1" o-- "0..1" DocClinical : appointmentId
+  DocAppt "1" o-- "0..1" DocPayment : sincroniza isPaid
+}
+
+package "2. Arquitectura de Indices Firestore (firestore.indexes.json)" as Indexes #FEF3C7 {
+  class "Indices Automaticos de Campo Unico" as AutoIndexes <<Single-Field Auto>> {
+    +patients : documentNumber, createdAt, active
+    +appointments : patientId, professionalId, scheduledStart, status
+    +clinical_records : patientId, appointmentId, attentionDate
+    +payments : patientId, status, paidAt
+    +professionals : licenseNumber, active
+    +audit_logs : entityName, username, timestamp
+  }
+
+  class "Indices Compuestos (Consultas Multi-Campo)" as CompIndexes <<Composite Index>> {
+    +idx_patients_active : patients (active ASC, createdAt DESC)
+    +idx_patients_dni : patients (documentType ASC, documentNumber ASC)
+    +idx_appt_prof_date : appointments (professionalId ASC, scheduledStart ASC)
+    +idx_appt_pat_date : appointments (patientId ASC, scheduledStart DESC)
+    +idx_appt_alert_debt : appointments (status ASC, isPaid ASC, scheduledStart ASC)
+    +idx_clin_pat_hist : clinical_records (patientId ASC, attentionDate DESC)
+    +idx_pay_pat_date : payments (patientId ASC, paidAt DESC)
+    +idx_pay_status_date : payments (status ASC, paidAt DESC)
+    +idx_audit_entity : audit_logs (entityName ASC, timestamp DESC)
+  }
+
+  class "Exenciones de Indexacion (Field Overrides)" as ExemptIndexes <<Index Exempt>> {
+    -patients.odontogram.* : NO INDEXADO (evita 32 entradas por diente)
+    -patients.odontogramDetails.* : NO INDEXADO (mapas + array surfaces)
+    -audit_logs.details : NO INDEXADO (texto libre auditoria)
+    -appointments.notes / clinicalNotes : NO INDEXADO (texto largo)
+  }
+}
+
+RealDocs -down-> Indexes : Optimizado mediante reglas de indexacion
+
+@enduml

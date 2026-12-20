@@ -275,62 +275,231 @@ package "Google Cloud Firebase Firestore (NoSQL Documental Exclusivo)" as Firest
   entity "users (RF-01)" as users {
     * _docId : string <<PK>>
     --
-    id, username, fullName, email
-    role : ADMIN | ODONTOLOGO | RECEP | CAJA
+    id : number
+    username : string <<AutoIndex>>
+    fullName : string
+    role : ADMINISTRADOR | ODONTOLOGO | RECEPCIONISTA | CAJA <<AutoIndex>>
+    email : string
+    active : boolean
+    createdAt : ISO8601
   }
 
   entity "professionals (RF-07)" as professionals {
-    * _docId : string <<PK>>
+    * _docId : string (timestamp) <<PK>>
     --
-    id, userId <<REF>>, firstName, lastName
-    licenseNumber (COP), specialty, active
+    id : number
+    userId : number <<REF users>>
+    firstName : string
+    lastName : string
+    licenseNumber : string (COP) <<AutoIndex>>
+    specialty : string
+    phone : string?
+    active : boolean <<AutoIndex>>
   }
 
   entity "patients (RF-02, RF-04)" as patients {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
-    id, firstName, lastName, documentType
-    documentNumber (DNI 8d), birthDate, phone
-    + odontogram : Map<FDI, Condicion> <<EMBEBIDO>>
-    + odontogramDetails : Map<FDI, Detalle> <<EMBEBIDO>>
+    id : number
+    firstName : string
+    lastName : string
+    documentType : DNI | PASSPORT | OTHER
+    documentNumber : string (8 digitos) <<CompositeIdx>>
+    birthDate : YYYY-MM-DD
+    email / phone / address : string?
+    active : boolean <<CompositeIdx>>
+    createdAt : ISO8601 <<CompositeIdx>>
+    updatedAt : ISO8601
+    --
+    + odontogram : Map<FDI, ToothCondition> <<Embedded / IndexExempt>>
+    + odontogramDetails : Map<FDI, ToothDetail> <<Embedded / IndexExempt>>
   }
 
   entity "appointments (RF-03, RF-08)" as appointments {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
-    id, patientId <<REF>>, professionalId <<REF>>
-    scheduledStart, scheduledEnd, status
-    isPaid, paidAmount, paymentId <<DESNORMALIZADO>>
+    id : number
+    patientId : number <<REF / CompositeIdx>>
+    professionalId : number <<REF / CompositeIdx>>
+    scheduledStart : ISO8601 <<CompositeIdx>>
+    scheduledEnd : ISO8601
+    status : PROGRAMADA | CONFIRMADA | ATENDIDA | CANCELADA | NO_ASISTIO <<CompositeIdx>>
+    reason / notes : string
+    isPaid : boolean <<Denormalized / CompositeIdx>>
+    paidAmount : number <<Denormalized>>
+    paymentId : number <<REF payments>>
+    paymentMethod / paymentReference : string?
+    createdAt / updatedAt : ISO8601
   }
 
   entity "clinical_records (RF-05)" as clinical_records {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
-    id, appointmentId <<REF>>, patientId <<REF>>
-    attentionDate, chiefComplaint, diagnosis, treatmentPlan
+    id : number
+    appointmentId : number <<REF / AutoIndex>>
+    patientId : number <<REF / CompositeIdx>>
+    professionalId : number <<REF>>
+    attentionDate : ISO8601 <<CompositeIdx>>
+    chiefComplaint : string
+    diagnosis / treatmentPlan / clinicalNotes : string
+    createdAt / updatedAt : ISO8601
   }
 
   entity "payments (RF-06, RF-08)" as payments {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
-    id, clinicalRecordId <<REF>>, patientId <<REF>>, appointmentId <<REF>>
-    amount, currency ('PEN'), paymentMethod, status, paidAt
+    id : number
+    clinicalRecordId : number <<REF>>
+    patientId : number <<REF / CompositeIdx>>
+    appointmentId : number <<REF>>
+    amount : number
+    currency : 'PEN'
+    paymentMethod : EFECTIVO | YAPE | PLIN | TARJETA | TRANSFERENCIA
+    status : PENDIENTE | PARCIAL | PAGADO | COMPLETADO | ANULADO <<CompositeIdx>>
+    reference / notes : string?
+    paidAt : ISO8601 <<CompositeIdx>>
+    createdAt / updatedAt : ISO8601
   }
 
   entity "audit_logs (RF-01 & Auditoria)" as audit_logs {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
-    id, action, entityName, entityId, username, timestamp, details
+    id : number
+    action : LOGIN | CREATE | DELETE | STATUS_CHANGE
+    entityName : string <<CompositeIdx>>
+    entityId : string | number
+    username : string <<CompositeIdx>>
+    timestamp : ISO8601 <<CompositeIdx>>
+    details : string <<IndexExempt>>
   }
 }
 
-users ||-down-o| professionals : vincula perfil
-patients ||-down-o{ appointments : agenda
-professionals ||-down-o{ appointments : atiende
+users ||-down-o| professionals : vincula perfil (userId)
+patients ||-down-o{ appointments : agenda (patientId)
+professionals ||-down-o{ appointments : atiende (professionalId)
 appointments ||-down-o| clinical_records : genera evolucion
 clinical_records ||-down-o{ payments : liquida cobro
 appointments ||-right-o{ payments : sincroniza isPaid
 users ||-down-o{ audit_logs : registra trazabilidad
+
+@enduml`
+
+  const pumlDatabaseIndexes = `@startuml Firestore_Indices_y_Estructura_Real_OrthoSmile
+top to bottom direction
+skinparam classAttributeIconSize 0
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam nodesep 12
+skinparam ranksep 16
+
+package "1. Estructura Real de Documentos en Firestore (JSON Document Tree)" as RealDocs #E0F2FE {
+  class "patients/{timestampId}" as DocPatient <<Root Collection>> {
+    +_docId : string = "1730059200123"
+    +id : number
+    +firstName : string
+    +lastName : string
+    +documentType : "DNI" | "PASSPORT" | "OTHER"
+    +documentNumber : string (8 digits)
+    +birthDate : string ("YYYY-MM-DD")
+    +email / phone / address : string?
+    +active : boolean
+    +createdAt / updatedAt : ISO8601
+    +odontogram : Map<FDI_Key, ToothCondition>
+    +odontogramDetails : Map<FDI_Key, ToothDetail>
+  }
+
+  class "odontogram (Embedded Map)" as SubOdontogram <<Nested Object>> {
+    +"18" : "CARIES"
+    +"16" : "CURADO"
+    +"11" : "ORTODONCIA"
+    +"36" : "ENDODONCIA"
+    .. 32 FDI keys (18..11, 21..28, 48..41, 31..38) ..
+  }
+
+  class "ToothDetail (odontogramDetails[tooth])" as SubToothDetail <<Nested Object>> {
+    +condition : ToothCondition
+    +surfaces : string[] ("M","D","O","V","L")
+    +notes : string
+  }
+
+  class "appointments/{timestampId}" as DocAppt <<Root Collection>> {
+    +_docId : string = "1730059310450"
+    +id / patientId / professionalId : number
+    +scheduledStart / scheduledEnd : ISO8601
+    +status : PROGRAMADA|CONFIRMADA|ATENDIDA|CANCELADA
+    +reason / notes : string
+    -- Campos Desnormalizados de Caja --
+    +isPaid : boolean
+    +paidAmount : number
+    +paymentId : number
+    +paymentMethod / paymentReference : string
+  }
+
+  class "clinical_records/{timestampId}" as DocClinical <<Root Collection>> {
+    +_docId : string
+    +id / appointmentId / patientId / professionalId : number
+    +attentionDate : ISO8601
+    +chiefComplaint / diagnosis / treatmentPlan : string
+    +clinicalNotes : string
+  }
+
+  class "payments/{timestampId}" as DocPayment <<Root Collection>> {
+    +_docId : string
+    +id / clinicalRecordId / patientId / appointmentId : number
+    +amount : number
+    +currency : "PEN"
+    +paymentMethod : EFECTIVO|YAPE|PLIN|TARJETA|TRANSFERENCIA
+    +status : PENDIENTE|PARCIAL|PAGADO|COMPLETADO|ANULADO
+    +reference / notes : string
+    +paidAt / createdAt / updatedAt : ISO8601
+  }
+
+  class "professionals | users | audit_logs" as DocSupport <<Support Collections>> {
+    +professionals : {id, userId, licenseNumber COP, specialty, active}
+    +users : {id, username, fullName, role, email, active}
+    +audit_logs : {id, action, entityName, entityId, username, timestamp, details}
+  }
+
+  DocPatient *-- "1" SubOdontogram : embebe estado FDI
+  DocPatient *-- "0..32" SubToothDetail : detalla caras y notas
+  DocPatient "1" o-- "0..*" DocAppt : patientId
+  DocAppt "1" o-- "0..1" DocClinical : appointmentId
+  DocAppt "1" o-- "0..1" DocPayment : sincroniza isPaid
+}
+
+package "2. Arquitectura de Indices Firestore (firestore.indexes.json)" as Indexes #FEF3C7 {
+  class "Indices Automaticos de Campo Unico" as AutoIndexes <<Single-Field Auto>> {
+    +patients : documentNumber, createdAt, active
+    +appointments : patientId, professionalId, scheduledStart, status
+    +clinical_records : patientId, appointmentId, attentionDate
+    +payments : patientId, status, paidAt
+    +professionals : licenseNumber, active
+    +audit_logs : entityName, username, timestamp
+  }
+
+  class "Indices Compuestos (Consultas Multi-Campo)" as CompIndexes <<Composite Index>> {
+    +idx_patients_active : patients (active ASC, createdAt DESC)
+    +idx_patients_dni : patients (documentType ASC, documentNumber ASC)
+    +idx_appt_prof_date : appointments (professionalId ASC, scheduledStart ASC)
+    +idx_appt_pat_date : appointments (patientId ASC, scheduledStart DESC)
+    +idx_appt_alert_debt : appointments (status ASC, isPaid ASC, scheduledStart ASC)
+    +idx_clin_pat_hist : clinical_records (patientId ASC, attentionDate DESC)
+    +idx_pay_pat_date : payments (patientId ASC, paidAt DESC)
+    +idx_pay_status_date : payments (status ASC, paidAt DESC)
+    +idx_audit_entity : audit_logs (entityName ASC, timestamp DESC)
+  }
+
+  class "Exenciones de Indexacion (Field Overrides)" as ExemptIndexes <<Index Exempt>> {
+    -patients.odontogram.* : NO INDEXADO (evita 32 entradas por diente)
+    -patients.odontogramDetails.* : NO INDEXADO (mapas + array surfaces)
+    -audit_logs.details : NO INDEXADO (texto libre auditoria)
+    -appointments.notes / clinicalNotes : NO INDEXADO (texto largo)
+  }
+}
+
+RealDocs -down-> Indexes : Optimizado mediante reglas de indexacion
 
 @enduml`
 
@@ -1488,12 +1657,163 @@ users ||-down-o{ audit_logs : registra trazabilidad
             </div>
           </div>
 
-          {/* PlantUML Code Snippet Container - Base de Datos */}
+          {/* Arquitectura de Índices de Firestore */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-amber-50/50 border border-amber-200/80 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2 m-0">
+                <Database size={16} className="text-amber-600" />
+                <span>Arquitectura de Índices de Firestore (<code>firestore.indexes.json</code>)</span>
+              </h4>
+              <span className="text-[10px] font-mono font-bold bg-white text-amber-800 px-2.5 py-0.5 rounded-full border border-amber-200 shrink-0">
+                Automáticos · Compuestos · Exenciones
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div className="p-3.5 rounded-xl bg-white border border-amber-200/70 space-y-1.5">
+                <div className="font-bold text-amber-900">1. Índices Automáticos de Campo Único (Single-Field Auto)</div>
+                <ul className="text-slate-600 space-y-1 pl-4 list-disc m-0">
+                  <li><code>patients</code>: <code>documentNumber</code>, <code>createdAt</code>, <code>active</code></li>
+                  <li><code>appointments</code>: <code>patientId</code>, <code>professionalId</code>, <code>scheduledStart</code>, <code>status</code>, <code>isPaid</code></li>
+                  <li><code>clinical_records</code>: <code>patientId</code>, <code>appointmentId</code>, <code>attentionDate</code></li>
+                  <li><code>payments</code> / <code>audit_logs</code>: <code>paidAt</code>, <code>status</code>, <code>entityName</code>, <code>timestamp</code></li>
+                </ul>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white border border-rose-200/70 space-y-1.5">
+                <div className="font-bold text-rose-900">2. Exenciones de Indexación (Field Overrides — Optimización)</div>
+                <ul className="text-slate-600 space-y-1 pl-4 list-disc m-0">
+                  <li><code>patients.odontogram.*</code>: <strong>Exento</strong> (evita 32 índices dinámicos por pieza FDI).</li>
+                  <li><code>patients.odontogramDetails.*</code>: <strong>Exento</strong> (mapas anidados + arreglo <code>surfaces[]</code>).</li>
+                  <li><code>audit_logs.details</code>: <strong>Exento</strong> (cadena descriptiva larga sin filtro <code>where</code>).</li>
+                  <li><code>appointments.notes</code> / <code>clinicalNotes</code>: <strong>Exentos</strong> (texto clínico libre).</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border border-amber-200/80 rounded-xl overflow-hidden bg-white">
+                <thead className="bg-amber-100/70 text-amber-950 font-bold border-b border-amber-200">
+                  <tr>
+                    <th className="p-2.5">ID Lógico del Índice</th>
+                    <th className="p-2.5">Colección</th>
+                    <th className="p-2.5">Campos Indexados &amp; Dirección</th>
+                    <th className="p-2.5">Consulta Clínica Optimizada</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-600">
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-2 font-mono font-bold text-slate-800">idx_patients_active</td>
+                    <td className="p-2 font-mono">patients</td>
+                    <td className="p-2 font-mono text-[11px]">active ASC, createdAt DESC</td>
+                    <td className="p-2">Listado activo de pacientes recientes (RF-02)</td>
+                  </tr>
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-2 font-mono font-bold text-slate-800">idx_patients_dni</td>
+                    <td className="p-2 font-mono">patients</td>
+                    <td className="p-2 font-mono text-[11px]">documentType ASC, documentNumber ASC</td>
+                    <td className="p-2">Búsqueda exacta y control de DNI único (RF-02)</td>
+                  </tr>
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-2 font-mono font-bold text-slate-800">idx_appt_prof_date</td>
+                    <td className="p-2 font-mono">appointments</td>
+                    <td className="p-2 font-mono text-[11px]">professionalId ASC, scheduledStart ASC</td>
+                    <td className="p-2">Agenda cronológica por odontólogo (RF-03)</td>
+                  </tr>
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-2 font-mono font-bold text-slate-800">idx_appt_pat_date</td>
+                    <td className="p-2 font-mono">appointments</td>
+                    <td className="p-2 font-mono text-[11px]">patientId ASC, scheduledStart DESC</td>
+                    <td className="p-2">Historial de citas por paciente (RF-03)</td>
+                  </tr>
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-2 font-mono font-bold text-slate-800">idx_appt_alert_debt</td>
+                    <td className="p-2 font-mono">appointments</td>
+                    <td className="p-2 font-mono text-[11px]">status ASC, isPaid ASC, scheduledStart ASC</td>
+                    <td className="p-2">Alertas de citas atendidas sin pago (RF-08)</td>
+                  </tr>
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-2 font-mono font-bold text-slate-800">idx_clin_pat_hist</td>
+                    <td className="p-2 font-mono">clinical_records</td>
+                    <td className="p-2 font-mono text-[11px]">patientId ASC, attentionDate DESC</td>
+                    <td className="p-2">Evolución clínica cronológica (RF-05)</td>
+                  </tr>
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-2 font-mono font-bold text-slate-800">idx_pay_pat_date</td>
+                    <td className="p-2 font-mono">payments</td>
+                    <td className="p-2 font-mono text-[11px]">patientId ASC, paidAt DESC</td>
+                    <td className="p-2">Estado de cuenta y boletas por paciente (RF-06)</td>
+                  </tr>
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-2 font-mono font-bold text-slate-800">idx_pay_status_date</td>
+                    <td className="p-2 font-mono">payments</td>
+                    <td className="p-2 font-mono text-[11px]">status ASC, paidAt DESC</td>
+                    <td className="p-2">Cierre de caja diario y conciliación PEN (RF-06)</td>
+                  </tr>
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-2 font-mono font-bold text-slate-800">idx_audit_entity</td>
+                    <td className="p-2 font-mono">audit_logs</td>
+                    <td className="p-2 font-mono text-[11px]">entityName ASC, timestamp DESC</td>
+                    <td className="p-2">Bitácora filtrada por entidad y fecha (RF-01, RF-09)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Estructura Real de los Documentos en Firestore (JSON Canónico) */}
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <Code2 size={15} className="text-sky-600" />
+                <span>Estructura Real de los Documentos en Firestore (JSON Canónico Persistido por <code>api.ts</code>):</span>
+              </span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-semibold">
+                _docId = String(Date.now())
+              </span>
+            </div>
+            <pre className="p-4 rounded-2xl bg-slate-900 text-sky-200 font-mono text-[11px] overflow-x-auto leading-relaxed max-h-[380px]">
+{`// 1. /patients/1730059200123 (Incluye mapas embebidos FDI del Odontograma)
+{
+  "id": 1730059200123,
+  "firstName": "Lucía",
+  "lastName": "Mendoza Quispe",
+  "documentType": "DNI",
+  "documentNumber": "72458910",
+  "birthDate": "1996-04-12",
+  "phone": "987654321",
+  "email": "lucia.mendoza@correo.pe",
+  "active": true,
+  "createdAt": "2026-10-27T14:20:00.123Z",
+  "updatedAt": "2026-10-27T16:45:10.000Z",
+  "odontogram": { "18": "CARIES", "16": "CURADO", "11": "ORTODONCIA", "36": "ENDODONCIA" },
+  "odontogramDetails": {
+    "18": { "condition": "CARIES", "surfaces": ["O", "M"], "notes": "Caries dentinaria profunda" }
+  }
+}
+
+// 2. /appointments/1730059310450 (Campos de cobro desnormalizados desde Caja)
+{
+  "id": 1730059310450, "patientId": 1730059200123, "professionalId": 1,
+  "scheduledStart": "2026-10-27T16:00:00.000Z", "scheduledEnd": "2026-10-27T16:45:00.000Z",
+  "status": "ATENDIDA", "reason": "Control de Brackets + Evaluación Pieza 18",
+  "isPaid": true, "paidAmount": 120, "paymentId": 1730061100999,
+  "paymentMethod": "YAPE", "paymentReference": "B001-061100"
+}
+
+// 3. /clinical_records/1730060900321 & /payments/1730061100999
+{
+  "clinical_record": { "id": 1730060900321, "appointmentId": 1730059310450, "patientId": 1730059200123, "diagnosis": "Caries pieza 18", "treatmentPlan": "Restauración resina" },
+  "payment": { "id": 1730061100999, "clinicalRecordId": 1730060900321, "amount": 120, "currency": "PEN", "paymentMethod": "YAPE", "status": "PAGADO" }
+}`}
+            </pre>
+          </div>
+
+          {/* PlantUML Code Snippet Container 1 - Modelo ER Documental */}
           <div className="space-y-2 pt-1">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <Code2 size={15} className="text-amber-600" />
-                <span>Código UML Oficial del Modelo de Base de Datos NoSQL (PlantUML @startuml):</span>
+                <span>Código UML Oficial 7.A — Modelo Entidad-Relación Documental (PlantUML @startuml):</span>
               </span>
               <button
                 type="button"
@@ -1515,6 +1835,36 @@ users ||-down-o{ audit_logs : registra trazabilidad
             </div>
             <pre className="p-4 rounded-2xl bg-slate-900 text-amber-300 font-mono text-xs overflow-x-auto leading-relaxed max-h-[380px]">
 {pumlDatabase}
+            </pre>
+          </div>
+
+          {/* PlantUML Code Snippet Container 2 - Índices de Firestore y Estructura Real de Documentos */}
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <Code2 size={15} className="text-sky-600" />
+                <span>Código UML Oficial 7.B — Índices de Firestore y Estructura Real de Documentos (PlantUML @startuml):</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => handleCopyUml(pumlDatabaseIndexes, 'database-indexes')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition-all cursor-pointer"
+              >
+                {copiedUmlKey === 'database-indexes' ? (
+                  <>
+                    <Check size={13} className="text-emerald-600" />
+                    <span className="text-emerald-700">¡Copiado!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={13} />
+                    <span>Copiar Código PlantUML</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <pre className="p-4 rounded-2xl bg-slate-900 text-emerald-300 font-mono text-xs overflow-x-auto leading-relaxed max-h-[400px]">
+{pumlDatabaseIndexes}
             </pre>
           </div>
         </section>

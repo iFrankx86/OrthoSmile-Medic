@@ -5,109 +5,112 @@ skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam defaultFontSize 10
 skinparam nodesep 12
-skinparam ranksep 18
+skinparam ranksep 16
 
 package "Google Cloud Firebase Firestore (NoSQL Documental Exclusivo)" as FirestoreDB #FEF3C7 {
   entity "users (RF-01)" as users {
     * _docId : string <<PK>>
     --
     id : number
-    username : string
+    username : string <<AutoIndex>>
     fullName : string
-    role : ADMINISTRADOR | ODONTOLOGO | RECEPCIONISTA | CAJA
+    role : ADMINISTRADOR | ODONTOLOGO | RECEPCIONISTA | CAJA <<AutoIndex>>
     email : string
     active : boolean
     createdAt : ISO8601
   }
 
   entity "professionals (RF-07)" as professionals {
-    * _docId : string <<PK>>
+    * _docId : string (timestamp) <<PK>>
     --
     id : number
     userId : number <<REF users>>
     firstName : string
     lastName : string
-    licenseNumber : string (COP)
+    licenseNumber : string (COP) <<AutoIndex>>
     specialty : string
-    phone : string
-    active : boolean
+    phone : string?
+    active : boolean <<AutoIndex>>
   }
 
   entity "patients (RF-02, RF-04)" as patients {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
     id : number
     firstName : string
     lastName : string
     documentType : DNI | PASSPORT | OTHER
-    documentNumber : string (8 digitos)
-    birthDate : string
-    phone / email / address : string?
-    active : boolean
+    documentNumber : string (8 digitos) <<CompositeIdx>>
+    birthDate : YYYY-MM-DD
+    email / phone / address : string?
+    active : boolean <<CompositeIdx>>
+    createdAt : ISO8601 <<CompositeIdx>>
+    updatedAt : ISO8601
     --
-    + odontogram : Map<FDI_Tooth, Condition> <<EMBEBIDO>>
-    + odontogramDetails : Map<FDI_Tooth, Details> <<EMBEBIDO>>
+    + odontogram : Map<FDI, ToothCondition> <<Embedded / IndexExempt>>
+    + odontogramDetails : Map<FDI, ToothDetail> <<Embedded / IndexExempt>>
   }
 
   entity "appointments (RF-03, RF-08)" as appointments {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
     id : number
-    patientId : number <<REF patients>>
-    professionalId : number <<REF professionals>>
-    scheduledStart / scheduledEnd : ISO8601
-    status : PROGRAMADA | CONFIRMADA | ATENDIDA | CANCELADA | NO_ASISTIO
+    patientId : number <<REF / CompositeIdx>>
+    professionalId : number <<REF / CompositeIdx>>
+    scheduledStart : ISO8601 <<CompositeIdx>>
+    scheduledEnd : ISO8601
+    status : PROGRAMADA | CONFIRMADA | ATENDIDA | CANCELADA | NO_ASISTIO <<CompositeIdx>>
     reason / notes : string
-    --
-    isPaid : boolean <<DESNORMALIZADO>>
-    paidAmount : number <<DESNORMALIZADO>>
+    isPaid : boolean <<Denormalized / CompositeIdx>>
+    paidAmount : number <<Denormalized>>
     paymentId : number <<REF payments>>
-    paymentMethod / paymentReference : string
+    paymentMethod / paymentReference : string?
+    createdAt / updatedAt : ISO8601
   }
 
   entity "clinical_records (RF-05)" as clinical_records {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
     id : number
-    appointmentId : number <<REF appointments>>
-    patientId : number <<REF patients>>
-    professionalId : number <<REF professionals>>
-    attentionDate : ISO8601
+    appointmentId : number <<REF / AutoIndex>>
+    patientId : number <<REF / CompositeIdx>>
+    professionalId : number <<REF>>
+    attentionDate : ISO8601 <<CompositeIdx>>
     chiefComplaint : string
-    diagnosis : string
-    treatmentPlan : string
-    clinicalNotes : string
+    diagnosis / treatmentPlan / clinicalNotes : string
+    createdAt / updatedAt : ISO8601
   }
 
   entity "payments (RF-06, RF-08)" as payments {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
     id : number
-    clinicalRecordId : number <<REF clinical_records>>
-    patientId : number <<REF patients>>
-    appointmentId : number <<REF appointments>>
+    clinicalRecordId : number <<REF>>
+    patientId : number <<REF / CompositeIdx>>
+    appointmentId : number <<REF>>
     amount : number
     currency : 'PEN'
     paymentMethod : EFECTIVO | YAPE | PLIN | TARJETA | TRANSFERENCIA
-    status : PENDIENTE | PARCIAL | PAGADO | COMPLETADO | ANULADO
-    reference / notes : string
-    paidAt : ISO8601
+    status : PENDIENTE | PARCIAL | PAGADO | COMPLETADO | ANULADO <<CompositeIdx>>
+    reference / notes : string?
+    paidAt : ISO8601 <<CompositeIdx>>
+    createdAt / updatedAt : ISO8601
   }
 
   entity "audit_logs (RF-01 & Auditoria)" as audit_logs {
-    * _docId : string (timestamp) <<PK>>
+    * _docId : string (Date.now()) <<PK>>
     --
     id : number
     action : LOGIN | CREATE | DELETE | STATUS_CHANGE
-    entityName : USER | PATIENT | PROFESSIONAL | APPOINTMENT | CLINICAL_RECORD | PAYMENT
+    entityName : string <<CompositeIdx>>
     entityId : string | number
-    username : string
-    timestamp : ISO8601
-    details : string
+    username : string <<CompositeIdx>>
+    timestamp : ISO8601 <<CompositeIdx>>
+    details : string <<IndexExempt>>
   }
 }
 
-users ||-down-o| professionals : vincula perfil
+users ||-down-o| professionals : vincula perfil (userId)
 patients ||-down-o{ appointments : agenda (patientId)
 professionals ||-down-o{ appointments : atiende (professionalId)
 appointments ||-down-o| clinical_records : genera evolucion
