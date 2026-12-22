@@ -482,7 +482,7 @@ export async function generateTechnicalReportDocx(): Promise<Buffer> {
                 children: [
                   new TableCell({ borders: cellBorder, children: [new Paragraph({ children: [new TextRun({ text: 'RF-10', bold: true })] })] }),
                   new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Generación Dinámica & Descarga de Informes DOCX' })] }),
-                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'AdminClient, DocxEngine, Capa 1 (TechnicalReport), Capa 4 (Express 4)' })] }),
+                  new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'AdminClient, DocxEngine, Capa 1 (TechnicalReport), Capa 4 (Express 5)' })] }),
                   new TableCell({ borders: cellBorder, children: [new Paragraph({ text: 'Servicio compilador sincronizado con Firestore' })] }),
                 ],
               }),
@@ -527,7 +527,7 @@ export async function generateTechnicalReportDocx(): Promise<Buffer> {
             bullet: { level: 0 },
             children: [
               new TextRun({ text: 'Arquitectura por Capas (N-Tier 5 Niveles): ', bold: true }),
-              new TextRun('Flujo unidireccional: Presentación (React 19) -> Aplicación (Contexts) -> Dominio (api.ts) -> API Gateway (Express 4 :3000) -> Persistencia Cloud (Firebase Firestore).'),
+              new TextRun('Flujo unidireccional: Presentación (React 19) -> Aplicación (Contexts) -> Dominio (api.ts) -> API Gateway (Express 5 :3000) -> Persistencia Cloud (Firebase Firestore).'),
             ],
           }),
           new Paragraph({
@@ -741,7 +741,7 @@ export async function generateTechnicalReportDocx(): Promise<Buffer> {
                   }),
                   new TableCell({
                     borders: cellBorder,
-                    children: [new Paragraph({ text: 'Node.js + Express 4 (Puerto 3000)' })],
+                    children: [new Paragraph({ text: 'Node.js + Express 5 (Puerto 3000)' })],
                   }),
                   new TableCell({
                     borders: cellBorder,
@@ -804,7 +804,7 @@ package "Capa 3: Dominio y Repositorio (Domain & Service Layer)" as Layer3 #F5F3
 }
 
 package "Capa 4: API Gateway y Transporte (Transport Layer)" as Layer4 #ECFDF5 {
-  [Express 4 Server (:3000) · Router REST /api/v1/* · Generador DOCX (RF-10)] as TransportSvc
+  [Express 5 Server (:3000) · Router REST /api/v1/* · Generador DOCX (RF-10)] as TransportSvc
 }
 
 package "Capa 5: Persistencia Única (Google Cloud Firebase)" as Layer5 #FEF3C7 {
@@ -861,7 +861,7 @@ Layer3 -down-> Layer5 : Persistencia Directa NoSQL (Firebase SDK)
                                       v (HTTPS / RESTful API / SDK)
 +-------------------------------------------------------------------------------+
 |  4. CAPA DE TRANSPORTE Y API GATEWAY (TRANSPORT & BACKEND LAYER)              |
-|     - Servidor Node.js + Express 4 (Puerto 3000)                              |
+|     - Servidor Node.js + Express 5 (Puerto 3000)                              |
 |     - Endpoints RESTful: /api/v1/{patients, appointments, payments, etc.}    |
 |     - Motor de Compilación OpenXML Word: src/server/generateDocxReport.ts     |
 +-------------------------------------------------------------------------------+
@@ -936,7 +936,7 @@ package "Event System & Service Layer" as MidTier {
   [ApiService Router (src/services/api.ts)] as ApiService
 }
 
-package "Backend Runtime (Node.js + Express 4)" as BackendTier {
+package "Backend Runtime (Node.js + Express 5)" as BackendTier {
   [API REST Gateway (/api/v1/*) · Generador DOCX] as CoreApp
 }
 
@@ -1014,7 +1014,7 @@ ApiService -down-> CoreApp : <<protocol>> HTTP Fetch
                                         v (Firebase SDK / gRPC)                                 v (HTTP Fetch)
                         +-------------------------------+                       +-------------------------------+
                         | GOOGLE CLOUD FIREBASE         |                       | BACKEND APPLICATION SERVER    |
-                        | - Firestore DB (NoSQL)        |                       | - Node.js Express 4 (:3000)   |
+                        | - Firestore DB (NoSQL)        |                       | - Node.js Express 5 (:3000)   |
                         |   * patients [RF-02]          |                       | - REST Endpoints (/api/v1/*)  |
                         |   * appointments [RF-03]      |                       | - DocxReportGenerator Engine  |
                         |   * clinical_records [RF-05]  |                       +-------------------------------+
@@ -1075,7 +1075,7 @@ package "Lado Cliente (Frontend - React 19 / PWA Mobile-First)" as ClientTier {
 }
 
 node "Servidor Cloud - Google Cloud Run (Contenedor Docker)" as CloudRunServer {
-  node "Servidor Backend [Node.js v22 + Express 4]" as BackendApp {
+  node "Servidor Backend [Node.js v20 + Express 5]" as BackendApp {
     [API REST Gateway (/api/v1/*)\\n& Despacho SPA Vite 6] as RestGateway
     [RF-10: Generador OpenXML\\n(Informe DOCX)] as DocxEngine
     
@@ -1139,7 +1139,7 @@ DIAPOSITIVA DE PRESENTACIÓN PPT (16:9) · FORMATO EJECUTIVO DE ARQUITECTURA
 | > Implementación de arquitectura         |                             |                         |
 |   robusta cliente-servidor basada        |                             v <<protocol>> HTTPS/JSON |
 |   íntegramente en la nube sobre Google   |  [Servidor Cloud: Google Cloud Run (Docker)]           |
-|   Cloud Platform.                        |   * Servidor Backend [Node.js v22 + Express 4]        |
+|   Cloud Platform.                        |   * Servidor Backend [Node.js v20 + Express 5]        |
 |                                          |     - API REST Gateway (/api/v1/*)                    |
 | > Garantía de conexiones seguras         |     - RF-10: Generador OpenXML DOCX                   |
 |   mediante protocolos HTTPS / TLS 1.3    |     - Lógica de Negocio Clínica (RF-01 al RF-09)      |
@@ -1924,7 +1924,7 @@ RealDocs -down-> Indexes : Optimizado mediante reglas de indexacion
           new Paragraph({
             bullet: { level: 0 },
             children: [
-              new TextRun({ text: 'Node.js & Express 4: ', bold: true }),
+              new TextRun({ text: 'Node.js & Express 5: ', bold: true }),
               new TextRun('Servidor unificado montado en puerto 3000 con endpoints RESTful /api/v1/*.'),
             ],
           }),

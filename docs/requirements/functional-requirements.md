@@ -1,62 +1,65 @@
-# Requisitos Funcionales — OrthoSmile-Medic
+# Requisitos funcionales (MVP)
 
-La numeración `RF-01` al `RF-10` está unificada con la matriz oficial de `README.md`, `TechnicalReportPage.tsx`, `generateDocxReport.ts` y los diagramas UML en `docs/architecture/`.
+## RF-001 — Autenticación de usuarios
 
-## RF-01 — Autenticación y Control de Acceso (RBAC)
+- El sistema debe permitir iniciar sesión con credenciales válidas.
+- El sistema debe permitir cierre de sesión.
+- Debe existir control por roles: `ADMINISTRADOR`, `RECEPCIONISTA`, `ODONTOLOGO`, `CAJA`.
+- **Pendiente de definición:** mecanismo final (`JWT` u `OIDC`).
 
-- Inicio y cierre de sesión verificados en servidor (`/api/v1/auth/login`, `/api/v1/auth/logout`, `/api/v1/auth/me`).
-- Contraseñas almacenadas con hash criptográfico `scrypt` + *salt* aleatorio por usuario y sesiones firmadas (HMAC-SHA256) en cookie `HttpOnly`.
-- Alta inicial segura de administrador mediante pantalla de configuración única (`/api/v1/auth/setup`) o variable de entorno `ADMIN_INITIAL_PASSWORD`.
-- Control de acceso por roles en frontend y API: `ADMINISTRADOR`, `ODONTOLOGO`, `RECEPCIONISTA`, `CAJA`.
-- Gestión de usuarios y roles desde `/profesionales` (solo `ADMINISTRADOR`).
-- Trazabilidad de accesos y acciones críticas en `audit_logs`.
+## RF-002 — Gestión de pacientes
 
-## RF-02 — Padrón de Pacientes
+- Crear paciente.
+- Editar datos de paciente.
+- Consultar detalle de paciente.
+- Listar y buscar pacientes por criterios básicos.
+- Activar/desactivar paciente (baja lógica).
 
-- Crear, editar, listar, buscar y activar/desactivar pacientes (baja lógica).
-- Validación de formato DNI peruano (8 dígitos) y verificación de unicidad por `(documentType, documentNumber)`.
-- Consulta detallada con odontograma FDI embebido.
+## RF-003 — Gestión de profesionales
 
-## RF-03 — Agenda de Citas
+- Registrar profesional.
+- Editar datos de profesional.
+- Listar y consultar profesionales.
+- Activar/desactivar profesional.
 
-- Programación de citas asociando paciente y profesional.
-- Validación de rango horario (`scheduledEnd > scheduledStart`) y prevención de solapamiento de turnos por profesional.
-- Transición controlada de estados (`PROGRAMADA`, `CONFIRMADA`, `CANCELADA`, `ATENDIDA`, `NO_ASISTIO`).
+## RF-004 — Gestión de citas
 
-## RF-04 — Odontograma Digital FDI
+- Registrar cita asociando paciente y profesional.
+- Reprogramar cita.
+- Cambiar estado de cita (`PROGRAMADA`, `CONFIRMADA`, `CANCELADA`, `ATENDIDA`, `NO_ASISTIO`).
+- Validar conflictos de horario por profesional.
 
-- Mapa dental interactivo de 32 piezas permanentes bajo estándar internacional FDI.
-- Estados clínicos por pieza (`SANO`, `CARIES`, `CURADO`, `EXTRAIDO`, `CORONA`, `ENDODONCIA`, `IMPLANTE`, `ORTODONCIA`).
-- Registro de caras dentales (`M`, `D`, `O`, `V`, `L`) y observaciones clínicas embebidas en `patients`.
+## RF-005 — Atenciones / Historial clínico
 
-## RF-05 — Historias Clínicas
+- Registrar atención vinculada a una cita.
+- Registrar observaciones clínicas y diagnóstico.
+- Consultar historial clínico por paciente.
 
-- Registro de motivo de consulta, diagnóstico, plan de tratamiento y evolución clínica vinculada a cita y paciente.
-- Actualización automática de la cita asociada al estado `ATENDIDA`.
-- Consulta cronológica del historial por paciente.
+## RF-006 — Gestión de pagos
 
-## RF-06 — Caja y Pagos
+- Registrar pago de atención/cita.
+- Consultar pagos por paciente y por rango de fechas.
+- Registrar estado del pago (`PENDIENTE`, `PARCIAL`, `PAGADO`, `ANULADO`).
 
-- Registro de cobros en soles (`PEN`) con validación de monto positivo (`amount > 0`).
-- Medios de pago soportados (`EFECTIVO`, `YAPE`, `PLIN`, `TARJETA`, `TRANSFERENCIA`, `OTRO`).
-- Estados financieros (`PENDIENTE`, `PARCIAL`, `PAGADO`, `ANULADO`) y sincronización automática de `isPaid` en la cita.
-- Filtros por paciente y estado de pago.
+## RF-007 — Auditoría
 
-## RF-07 — Directorio Médico (COP)
+- Registrar acciones críticas: autenticación, creación/edición de pacientes, citas, atenciones y pagos.
+- Guardar quién, cuándo, qué acción y contexto mínimo.
 
-- Registro, listado y activación/desactivación de odontólogos acreditados con número de colegiatura (`COP`) y especialidad.
-- Gestión administrativa de cuentas de usuario y asignación de roles vinculadas al equipo clínico.
+## RF-008 — API versionada
 
-## RF-08 — Alertas Clínicas
+- Exponer API REST bajo prefijo `/api/v1`.
 
-- Notificaciones reactivas sobre citas atendidas pendientes de cobro y cambios operativos mediante bus de eventos `orthosmile:*`.
+## RF-009 — Validación de datos
 
-## RF-09 — Inspector Firestore y Auditoría
+- Validar formatos y campos obligatorios en entrada de datos.
+- Retornar errores consistentes para validaciones fallidas.
 
-- Consulta en tiempo real de las colecciones documentales de Firestore y bitácora `audit_logs` con atribución del usuario real autenticado.
-- Restringido exclusivamente al rol `ADMINISTRADOR`.
+## RF-010 — Manejo de errores
 
-## RF-10 — Informe Técnico Dinámico (`.docx`)
+- Debe existir manejo global de excepciones para errores de negocio y técnicos.
 
-- Visor interactivo con diagramas PlantUML y descarga protegida del informe técnico oficial en formato OpenXML (`.docx`) generado desde el servidor Express.
-- Restringido exclusivamente al rol `ADMINISTRADOR`.
+## Criterios de alcance
+
+- Solo funcionalidades necesarias para operación clínica básica en MVP.
+- Funciones avanzadas clínicas o de mensajería quedan para fases futuras.

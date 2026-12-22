@@ -31,7 +31,7 @@ AuthContext / NotificationContext / EventBus (Capa 2: Aplicación y Estado)
 ↓
 Repositorio de Servicios src/services/api.ts (Capa 3: Dominio y Reglas)
 ↓
-API Gateway RESTful Node.js + Express 4 :3000 /api/v1/* (Capa 4: Transporte)
+API Gateway RESTful Node.js + Express 5 :3000 /api/v1/* (Capa 4: Transporte)
 ↓
 Google Cloud Firebase Firestore (NoSQL Documental) & Firebase Auth (Capa 5: Cloud)
 ```
@@ -45,7 +45,7 @@ src/
 ├── context/              # AuthContext (RBAC) y NotificationContext (alertas)
 ├── features/             # Módulos Feature-Driven (RF-01 al RF-10)
 ├── lib/                  # Inicialización oficial Firebase y testFirestoreConnection()
-├── server/               # Express 4 API Gateway y generador OpenXML (.docx)
+├── server/               # Express 5 API Gateway y generador OpenXML (.docx)
 ├── services/             # Patrón Repositorio centralizado (api.ts)
 └── types/                # Contratos TypeScript (models.ts)
 ```

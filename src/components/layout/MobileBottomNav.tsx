@@ -24,37 +24,11 @@ export const MobileBottomNav: React.FC = () => {
   const navigate = useNavigate()
 
   const primaryTabs = [
-    {
-      to: '/pacientes',
-      icon: Users,
-      label: 'Pacientes',
-      roles: ['ADMINISTRADOR', 'RECEPCIONISTA', 'ODONTOLOGO'],
-    },
-    {
-      to: '/citas',
-      icon: Calendar,
-      label: 'Citas',
-      roles: ['ADMINISTRADOR', 'RECEPCIONISTA', 'ODONTOLOGO'],
-    },
-    {
-      to: '/odontograma',
-      icon: Smile,
-      label: 'Odontograma',
-      roles: ['ADMINISTRADOR', 'ODONTOLOGO'],
-    },
-    {
-      to: '/historias',
-      icon: FileText,
-      label: 'Historias',
-      roles: ['ADMINISTRADOR', 'ODONTOLOGO'],
-    },
-    {
-      to: '/pagos',
-      icon: CreditCard,
-      label: 'Caja',
-      roles: ['CAJA'],
-    },
-  ].filter((tab) => hasRole(tab.roles as any))
+    { to: '/pacientes', icon: Users, label: 'Pacientes' },
+    { to: '/citas', icon: Calendar, label: 'Citas' },
+    { to: '/odontograma', icon: Smile, label: 'Odontograma' },
+    { to: '/historias', icon: FileText, label: 'Historias' },
+  ]
 
   const secondaryItems = [
     {
@@ -62,14 +36,14 @@ export const MobileBottomNav: React.FC = () => {
       icon: CreditCard,
       label: 'Caja y Pagos',
       desc: 'Cobros, recibos e ingresos',
-      roles: ['ADMINISTRADOR', 'RECEPCIONISTA', 'ODONTOLOGO', 'CAJA'],
+      roles: ['ADMINISTRADOR', 'RECEPCIONISTA', 'ODONTOLOGO'],
     },
     {
       to: '/profesionales',
       icon: UserCheck,
       label: 'Profesionales',
       desc: 'Directorio odontológico y licencias',
-      roles: ['ADMINISTRADOR', 'ODONTOLOGO', 'RECEPCIONISTA'],
+      roles: ['ADMINISTRADOR'],
     },
     {
       to: '/database',
@@ -80,13 +54,6 @@ export const MobileBottomNav: React.FC = () => {
     },
   ]
 
-  const gridColsClass =
-    primaryTabs.length + 1 <= 3
-      ? 'grid-cols-3'
-      : primaryTabs.length + 1 === 4
-        ? 'grid-cols-4'
-        : 'grid-cols-5'
-
   return (
     <>
       {/* Fixed Bottom Navigation Bar (Thumb Zone) */}
@@ -94,7 +61,7 @@ export const MobileBottomNav: React.FC = () => {
         aria-label="Navegación Móvil Inferior"
         className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 lg:hidden shadow-lg safe-area-pb"
       >
-        <div className={`grid ${gridColsClass} items-center h-16 max-w-md mx-auto px-1`}>
+        <div className="grid grid-cols-5 items-center h-16 max-w-md mx-auto px-1">
           {primaryTabs.map((tab) => {
             const Icon = tab.icon
             return (

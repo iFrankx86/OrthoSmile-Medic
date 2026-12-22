@@ -21,7 +21,7 @@ Este documento especifica la taxonomía oficial de **Patrones Arquitectónicos**
    - *Capa 1 (Presentación):* React 19 + Tailwind CSS v4 (Mobile-First, controles táctiles ≥ 44×44 px).
    - *Capa 2 (Aplicación y Estado):* `AuthContext`, `NotificationContext` y hooks personalizados.
    - *Capa 3 (Dominio y Servicios):* `src/services/api.ts` y contratos `src/types/models.ts` (validación DNI 8 dígitos, cálculos FDI, cobros PEN).
-   - *Capa 4 (Transporte y API Gateway):* Servidor Node.js + Express 4 (`/api/v1/*`, generador OpenXML).
+   - *Capa 4 (Transporte y API Gateway):* Servidor Node.js + Express 5 (`/api/v1/*`, generador OpenXML).
    - *Capa 5 (Persistencia Única Cloud):* Google Cloud Firebase Firestore y Firebase Authentication.
 3. **Event-Driven en el Cliente (Pub-Sub):** Eventos nominales (`orthosmile:payment-registered`, `orthosmile:patient-deleted`, `orthosmile:appointment-deleted`) notifican cambios entre módulos hermanos sin generar dependencias circulares.
 

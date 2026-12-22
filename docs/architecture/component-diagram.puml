@@ -25,7 +25,7 @@ package "Event System & Service Layer" as MidTier {
   [ApiService Router (src/services/api.ts)] as ApiService
 }
 
-package "Backend Runtime (Node.js + Express 4)" as BackendTier {
+package "Backend Runtime (Node.js + Express 5)" as BackendTier {
   [API REST Gateway (/api/v1/*) · Generador DOCX] as CoreApp
 }
 

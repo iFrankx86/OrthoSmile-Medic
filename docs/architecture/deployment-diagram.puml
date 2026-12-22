@@ -15,7 +15,7 @@ package "Lado Cliente (Frontend - React 19 / PWA Mobile-First)" as ClientTier {
 }
 
 node "Servidor Cloud - Google Cloud Run (Contenedor Docker)" as CloudRunServer {
-  node "Servidor Backend [Node.js v22 + Express 4]" as BackendApp {
+  node "Servidor Backend [Node.js v20 + Express 5]" as BackendApp {
     [API REST Gateway (/api/v1/*)\n& Despacho SPA Vite 6] as RestGateway
     [RF-10: Generador OpenXML\n(Informe DOCX)] as DocxEngine
     

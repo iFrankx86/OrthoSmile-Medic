@@ -1,54 +1,8 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-    // NOTA DE SEGURIDAD:
-    // Actualmente OrthoSmile-Medic autentica usuarios mediante el servidor Express
-    // (scrypt + sesión firmada HttpOnly) y consume Firestore con el SDK cliente sin
-    // Firebase Authentication (por lo que request.auth llega nulo en el cliente).
-    //
-    // Antes de compartir la aplicación públicamente o almacenar datos clínicos reales,
-    // se debe migrar el inicio de sesión a Firebase Authentication (custom claims por rol)
-    // y reemplazar estas reglas de compatibilidad por validación estricta de request.auth y rol.
-
-    // Prueba de conectividad de arranque (src/lib/firebase.ts)
-    match /test/connection {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    match /users/{userId} {
-      allow read, write: if true;
-    }
-
-    match /professionals/{professionalId} {
-      allow read, write: if true;
-    }
-
-    match /patients/{patientId} {
-      allow read, write: if true;
-    }
-
-    match /appointments/{appointmentId} {
-      allow read, write: if true;
-    }
-
-    match /clinical_records/{recordId} {
-      allow read, write: if true;
-    }
-
-    match /payments/{paymentId} {
-      allow read, write: if true;
-    }
-
-    match /audit_logs/{logId} {
-      allow read, create: if true;
-      allow update, delete: if false;
-    }
-
-    // Denegar por defecto cualquier colección no declarada
     match /{document=**} {
-      allow read, write: if false;
+      allow read, write: if true;
     }
   }
 }

@@ -2,7 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useNotifications } from '../../context/NotificationContext'
-import { LogOut, Menu, Activity, Shield, Stethoscope, UserCheck, FileText, Bell, CreditCard } from 'lucide-react'
+import { LogOut, Menu, Activity, Shield, Stethoscope, UserCheck, FileText, Bell } from 'lucide-react'
 
 interface HeaderProps {
   onToggleMobileSidebar?: () => void
@@ -16,35 +16,28 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileSidebar }) => {
     switch (role) {
       case 'ADMINISTRADOR':
         return {
-          title: user?.fullName || 'Administrador General',
+          title: 'Administrador General',
           tag: 'Dirección Médica',
           color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
           icon: Shield,
         }
       case 'ODONTOLOGO':
         return {
-          title: user?.fullName || 'Odontólogo Especialista',
-          tag: 'Atención Odontológica',
+          title: 'Dr. Manuel Gustavo Chavez Sevillano',
+          tag: 'Orthodontist, MSc, PhD',
           color: 'bg-sky-50 text-sky-700 border-sky-200',
           icon: Stethoscope,
         }
       case 'RECEPCIONISTA':
         return {
-          title: user?.fullName || 'Recepción & Triaje',
+          title: 'Recepción & Triaje',
           tag: 'Atención al Paciente',
           color: 'bg-indigo-50 text-indigo-700 border-indigo-200',
           icon: UserCheck,
         }
-      case 'CAJA':
-        return {
-          title: user?.fullName || 'Caja y Cobros',
-          tag: 'Facturación & Pagos',
-          color: 'bg-amber-50 text-amber-700 border-amber-200',
-          icon: CreditCard,
-        }
       default:
         return {
-          title: user?.fullName || user?.username || 'Usuario',
+          title: user?.username || 'Usuario',
           tag: role || 'Personal',
           color: 'bg-slate-100 text-slate-700 border-slate-200',
           icon: Shield,
@@ -89,7 +82,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileSidebar }) => {
         {/* Center: Clinic Location / Context */}
         <div className="hidden md:flex items-center gap-2 text-xs text-slate-600 border border-slate-200/80 rounded-full px-3 py-1 bg-slate-50/80">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="font-medium text-slate-800">Sede Principal Los Olivos</span>
+          <span className="font-medium text-slate-800">Sede Principal San Isidro</span>
           <span className="text-slate-300">·</span>
           <span>Lima, Perú</span>
         </div>

@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getAuthHeaders } from '../../services/api'
-import { useToast } from '../../context/ToastContext'
 import {
   FileDown,
   Copy,
@@ -39,7 +37,6 @@ import {
 
 export const TechnicalReportPage: React.FC = () => {
   const navigate = useNavigate()
-  const { showToast } = useToast()
   const [downloading, setDownloading] = useState(false)
   const [copied, setCopied] = useState(false)
   const [downloadSuccess, setDownloadSuccess] = useState(false)
@@ -69,13 +66,9 @@ export const TechnicalReportPage: React.FC = () => {
   const handleDownloadDocx = async () => {
     try {
       setDownloading(true)
-      const res = await fetch('/api/v1/download-technical-report', {
-        headers: getAuthHeaders(),
-        credentials: 'include',
-      })
+      const res = await fetch('/api/v1/download-technical-report')
       if (!res.ok) {
-        const errData = await res.json().catch(() => ({}))
-        throw new Error(errData.message || 'Error al obtener el archivo desde el servidor')
+        throw new Error('Error al obtener el archivo desde el servidor')
       }
       const blob = await res.blob()
       const url = window.URL.createObjectURL(blob)
@@ -92,9 +85,9 @@ export const TechnicalReportPage: React.FC = () => {
 
       setDownloadSuccess(true)
       setTimeout(() => setDownloadSuccess(false), 4000)
-    } catch (e: any) {
+    } catch (e) {
       console.error('Error en descarga:', e)
-      showToast(e?.message || 'No se pudo descargar el informe técnico.', 'error')
+      window.location.href = '/api/v1/download-technical-report'
     } finally {
       setDownloading(false)
     }
@@ -139,7 +132,7 @@ package "Lado Cliente (Frontend - React 19 / PWA Mobile-First)" as ClientTier {
 }
 
 node "Servidor Cloud - Google Cloud Run (Contenedor Docker)" as CloudRunServer {
-  node "Servidor Backend [Node.js v22 + Express 4]" as BackendApp {
+  node "Servidor Backend [Node.js v20 + Express 5]" as BackendApp {
     [API REST Gateway (/api/v1/*)\\n& Despacho SPA Vite 6] as RestGateway
     [RF-10: Generador OpenXML\\n(Informe DOCX)] as DocxEngine
     
@@ -204,7 +197,7 @@ package "Capa 3: Dominio y Repositorio (Domain & Service Layer)" as Layer3 #F5F3
 }
 
 package "Capa 4: API Gateway y Transporte (Transport Layer)" as Layer4 #ECFDF5 {
-  [Express 4 Server (:3000) · Router REST /api/v1/* · Generador DOCX (RF-10)] as TransportSvc
+  [Express 5 Server (:3000) · Router REST /api/v1/* · Generador DOCX (RF-10)] as TransportSvc
 }
 
 package "Capa 5: Persistencia Única (Google Cloud Firebase)" as Layer5 #FEF3C7 {
@@ -247,7 +240,7 @@ package "Event System & Service Layer" as MidTier {
   [ApiService Router (src/services/api.ts)] as ApiService
 }
 
-package "Backend Runtime (Node.js + Express 4)" as BackendTier {
+package "Backend Runtime (Node.js + Express 5)" as BackendTier {
   [API REST Gateway (/api/v1/*) · Generador DOCX] as CoreApp
 }
 
@@ -911,7 +904,7 @@ RealDocs -down-> Indexes : Optimizado mediante reglas de indexacion
                     <td className="p-2.5 font-bold font-mono text-sky-700">RF-10</td>
                     <td className="p-2.5">Generación & Descarga de Informe Oficial (.docx)</td>
                     <td className="p-2.5">AdminClient, DocxEngine (/api/v1/download-...)</td>
-                    <td className="p-2.5">Capa 1 (TechnicalReport), Capa 4 (Express 4)</td>
+                    <td className="p-2.5">Capa 1 (TechnicalReport), Capa 4 (Express 5)</td>
                     <td className="p-2.5 font-mono text-[11px] text-amber-700">Sincronizado con Firestore</td>
                   </tr>
                 </tbody>
@@ -954,13 +947,13 @@ RealDocs -down-> Indexes : Optimizado mediante reglas de indexacion
               <div className="p-4 rounded-2xl border border-indigo-200/80 bg-indigo-50/40 space-y-1.5">
                 <div className="font-bold text-indigo-900">2. Arquitectura por Capas (N-Tier 5 Niveles)</div>
                 <p className="text-slate-600 leading-relaxed m-0">
-                  Separación estricta: <strong>Presentación (React 19)</strong> &rarr; <strong>Aplicación (Contexts)</strong> &rarr; <strong>Dominio (api.ts)</strong> &rarr; <strong>API Gateway (Express 4 :3000)</strong> &rarr; <strong>Persistencia Cloud (Firestore)</strong>.
+                  Separación estricta: <strong>Presentación (React 19)</strong> &rarr; <strong>Aplicación (Contexts)</strong> &rarr; <strong>Dominio (api.ts)</strong> &rarr; <strong>API Gateway (Express 5 :3000)</strong> &rarr; <strong>Persistencia Cloud (Firestore)</strong>.
                 </p>
               </div>
               <div className="p-4 rounded-2xl border border-amber-200/80 bg-amber-50/40 space-y-1.5">
                 <div className="font-bold text-amber-900">3. Cliente-Servidor Cloud + Event-Driven Pub-Sub</div>
                 <p className="text-slate-600 leading-relaxed m-0">
-                  Backend Express 4 despacha la PWA y endpoints REST (<code>/api/v1/*</code>), mientras un bus de eventos nativo (<code>window.dispatchEvent: orthosmile:*</code>) sincroniza caja, agenda y alertas sin dependencias circulares.
+                  Backend Express 5 despacha la PWA y endpoints REST (<code>/api/v1/*</code>), mientras un bus de eventos nativo (<code>window.dispatchEvent: orthosmile:*</code>) sincroniza caja, agenda y alertas sin dependencias circulares.
                 </p>
               </div>
               <div className="p-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/40 space-y-1.5">
@@ -1138,7 +1131,7 @@ RealDocs -down-> Indexes : Optimizado mediante reglas de indexacion
                   
                   <div className="bg-white rounded p-2 border border-indigo-100 space-y-1.5 text-[10px]">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-1">
-                      <strong className="text-slate-800">Servidor Backend [Node.js + Express 4 :3000]</strong>
+                      <strong className="text-slate-800">Servidor Backend [Node.js + Express 5 :3000]</strong>
                       <div className="flex gap-1">
                         <span className="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded text-[9px]">API REST Gateway</span>
                         <span className="bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded text-[9px]">Docx Engine [RF-10]</span>
@@ -1336,7 +1329,7 @@ RealDocs -down-> Indexes : Optimizado mediante reglas de indexacion
                   <Server size={16} />
                   <span>Capa 4: API Gateway, Servidor y Transporte (Transport & Gateway Layer)</span>
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-200 text-emerald-900">Express 4 + Node.js (3000)</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-200 text-emerald-900">Express 5 + Node.js (3000)</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                 <div className="bg-white p-2.5 rounded-xl border border-emerald-100 font-medium text-slate-800 text-center">
@@ -1472,7 +1465,7 @@ RealDocs -down-> Indexes : Optimizado mediante reglas de indexacion
                                         v (Firebase SDK / gRPC)                                 v (HTTP Fetch)
                         +-------------------------------+                       +-------------------------------+
                         | GOOGLE CLOUD FIREBASE         |                       | BACKEND APPLICATION SERVER    |
-                        | - Firestore DB (NoSQL)        |                       | - Node.js Express 4 (:3000)   |
+                        | - Firestore DB (NoSQL)        |                       | - Node.js Express 5 (:3000)   |
                         |   * patients                  |                       | - REST Endpoints (/api/v1/*)  |
                         |   * appointments              |                       | - DocxReportGenerator Engine  |
                         |   * clinical_records          |                       +-------------------------------+
@@ -1906,7 +1899,7 @@ RealDocs -down-> Indexes : Optimizado mediante reglas de indexacion
                 <span>Backend &amp; API</span>
               </div>
               <ul className="text-xs text-slate-600 space-y-1.5 pl-4 list-disc">
-                <li><strong>Node.js &amp; Express 4:</strong> Servidor montado en puerto 3000 con arquitectura REST.</li>
+                <li><strong>Node.js &amp; Express 5:</strong> Servidor montado en puerto 3000 con arquitectura REST.</li>
                 <li><strong>RESTful API (<code>/api/v1/*</code>):</strong> Endpoints para pacientes, citas y pagos.</li>
                 <li><strong>Biblioteca docx:</strong> Motor de compilación OpenXML Word para reportes oficiales.</li>
                 <li><strong>CORS &amp; Security Headers:</strong> Protección contra ataques XSS, nosniff y clickjacking.</li>

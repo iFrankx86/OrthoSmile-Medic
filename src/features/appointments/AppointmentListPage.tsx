@@ -198,8 +198,15 @@ export const AppointmentListPage: React.FC = () => {
         notes: newAppt.notes || '',
       }
 
-      // Direct Firebase Firestore Persistence (single source of truth)
+      // 1. Direct Firebase Firestore Persistence
       await api.createAppointment(payload)
+
+      // 2. Also notify backend non-blocking
+      fetch('/api/v1/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }).catch(() => {})
 
       handleCloseModal()
       setNewAppt({ patientId: '', professionalId: '', scheduledStart: '', reason: '', notes: '' })
@@ -212,9 +219,14 @@ export const AppointmentListPage: React.FC = () => {
   const handleStatusChange = async (id: number, status: string) => {
     try {
       await api.updateAppointmentStatus(id, status as any)
+      fetch(`/api/v1/appointments/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      }).catch(() => {})
       await loadData(true)
-    } catch (err: any) {
-      setErrorMsg(err?.message || 'Error al actualizar el estado de la cita.')
+    } catch (e) {
+      console.error(e)
     }
   }
 

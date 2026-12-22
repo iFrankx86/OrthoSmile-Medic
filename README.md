@@ -22,7 +22,7 @@
 6. [Endpoints del API REST](#endpoints-del-api-rest)
 7. [Estructura del Proyecto](#estructura-del-proyecto)
 8. [Instalación y Ejecución](#instalación-y-ejecución)
-9. [Configuración Inicial y Gestión de Usuarios](#configuración-inicial-y-gestión-de-usuarios)
+9. [Credenciales de Acceso (Entorno Demo)](#credenciales-de-acceso-entorno-demo)
 10. [Documentación Técnica y Diagramas UML](#documentación-técnica-y-diagramas-uml)
 11. [Consideraciones de Seguridad para Producción](#consideraciones-de-seguridad-para-producción)
 
@@ -32,7 +32,7 @@
 
 | Código | Módulo | Descripción Funcional | Colección Firestore |
 | :--- | :--- | :--- | :--- |
-| **RF-01** | Autenticación y RBAC | Inicio/cierre de sesión verificado en servidor (`scrypt` + HMAC-SHA256) y control de acceso por roles (`ADMINISTRADOR`, `ODONTOLOGO`, `RECEPCIONISTA`, `CAJA`). | `users`, `audit_logs` |
+| **RF-01** | Autenticación y RBAC | Inicio/cierre de sesión y control de acceso por roles (`ADMINISTRADOR`, `ODONTOLOGO`, `RECEPCIONISTA`). | `users`, `audit_logs` |
 | **RF-02** | Padrón de Pacientes | Registro, edición, búsqueda en tiempo real, baja lógica y validación de documento (DNI de 8 dígitos). | `patients` |
 | **RF-03** | Agenda de Citas | Programación de turnos, asociación paciente/profesional y transición de estados (`PROGRAMADA`, `CONFIRMADA`, `ATENDIDA`, `CANCELADA`, `NO_ASISTIO`). | `appointments` |
 | **RF-04** | Odontograma Digital FDI | Mapa dental interactivo de 32 piezas permanentes con estados (`SANO`, `CARIES`, `CURADO`, `EXTRAIDO`, `CORONA`, `ENDODONCIA`, `IMPLANTE`, `ORTODONCIA`), caras y notas. | `patients` (embebido) |
@@ -61,7 +61,7 @@
 | **Base de Datos** | Firebase Firestore | `firebase ^12.19.0` | Persistencia **100% NoSQL documental** en tiempo real. |
 | **Reportes** | `docx` | `^9.8.1` | Compilación dinámica del informe oficial en formato OpenXML (`.docx`). |
 
-> **Nota técnica:** El runtime real de Express instalado es **Express 4 (`^4.21.2`)**. En `devDependencies` figura `@types/express: ^5.0.0`. Las dependencias heredadas de prototipos SQL previos (`@supabase/supabase-js`, `pg`, `bootstrap`) fueron eliminadas; la persistencia opera exclusivamente sobre **Google Cloud Firebase Firestore**.
+> **Nota técnica:** El runtime real de Express instalado es **Express 4 (`^4.21.2`)**. En `devDependencies` figura `@types/express: ^5.0.0`. Asimismo, el proyecto conserva dependencias heredadas (`@supabase/supabase-js`, `pg`) y guías previas de migración, pero la persistencia activa del sistema opera exclusivamente sobre **Google Cloud Firebase Firestore**.
 
 ---
 
@@ -110,8 +110,8 @@ OrthoSmile-Medic implementa una **Arquitectura por Capas (N-Tier de 5 niveles)**
 ### Estrategia de Índices
 
 - **Automáticos de campo único:** Campos escalares usados en filtros simples (`documentNumber`, `patientId`, `professionalId`, `scheduledStart`, `status`, `paidAt`, `entityName`, `timestamp`).
-- **Índices compuestos (9):** Definidos en [`firestore.indexes.json`](firestore.indexes.json), documentados en [`docs/database/database-design.md`](docs/database/database-design.md) y modelados en UML en [`docs/database/firestore-indexes-and-documents.puml`](docs/database/firestore-indexes-and-documents.puml).
-- **Exenciones (Field Overrides):** `patients.odontogram`, `patients.odontogramDetails`, `audit_logs.details`, `appointments.notes` y `clinical_records.clinicalNotes` quedan exentos para evitar sobrecosto de escritura y límites de indexación.
+- **Índices compuestos (9):** Documentados en detalle en [`docs/database/database-design.md`](docs/database/database-design.md) y modelados en UML en [`docs/database/firestore-indexes-and-documents.puml`](docs/database/firestore-indexes-and-documents.puml).
+- **Exenciones (Field Overrides):** `patients.odontogram.*`, `patients.odontogramDetails.*`, `audit_logs.details` y campos largos de notas quedan exentos para evitar sobrecosto de escritura y límites de indexación.
 
 ### Resiliencia e Integridad
 
@@ -127,45 +127,40 @@ Definidas en `src/App.tsx`:
 
 | Ruta | Vista | Acceso |
 | :--- | :--- | :--- |
-| `/login` | Inicio de sesión y alta inicial de administrador | Público |
-| `/pacientes` | Directorio de pacientes | `ADMINISTRADOR`, `ODONTOLOGO`, `RECEPCIONISTA` |
-| `/pacientes/nuevo` | Registro de paciente | `ADMINISTRADOR`, `ODONTOLOGO`, `RECEPCIONISTA` |
-| `/pacientes/:id/editar` | Edición de paciente | `ADMINISTRADOR`, `ODONTOLOGO`, `RECEPCIONISTA` |
-| `/citas` | Agenda y gestión de citas | `ADMINISTRADOR`, `ODONTOLOGO`, `RECEPCIONISTA` |
-| `/historias` | Historias clínicas y evolución | `ADMINISTRADOR`, `ODONTOLOGO` |
-| `/odontograma` | Odontograma digital FDI (32 piezas) | `ADMINISTRADOR`, `ODONTOLOGO` |
-| `/pagos` *(alias: `/payments`, `/caja`, `/cobros`, `/cobrar`)* | Caja, cobros y balance | `ADMINISTRADOR`, `RECEPCIONISTA`, `CAJA` |
-| `/profesionales` | Directorio COP y gestión de usuarios/roles | `ADMINISTRADOR` |
-| `/database` | Inspector de base de datos Firestore | `ADMINISTRADOR` |
-| `/informe` | Informe técnico interactivo y descarga `.docx` | `ADMINISTRADOR` |
+| `/login` | Inicio de sesión | Público |
+| `/pacientes` | Directorio de pacientes | Autenticado |
+| `/pacientes/nuevo` | Registro de paciente | Autenticado |
+| `/pacientes/:id/editar` | Edición de paciente | Autenticado |
+| `/citas` | Agenda y gestión de citas | Autenticado |
+| `/historias` | Historias clínicas y evolución | Autenticado |
+| `/odontograma` | Odontograma digital FDI (32 piezas) | Autenticado |
+| `/pagos` *(alias: `/payments`, `/caja`, `/cobros`, `/cobrar`)* | Caja, cobros y balance | Autenticado |
+| `/profesionales` | Directorio de odontólogos | Autenticado |
+| `/database` | Inspector de base de datos Firestore | Autenticado |
+| `/informe` | Informe técnico interactivo y descarga `.docx` | Solo `ADMINISTRADOR` |
 
 ---
 
 ## Endpoints del API REST
 
-El servidor Express (`src/server/coreApp.ts`) expone `apiRouter` bajo `/api/v1` (y alias `/api`). Todos los endpoints de negocio exigen sesión verificada y control de roles en servidor:
+El servidor Express (`src/server/coreApp.ts`) expone `apiRouter` bajo el prefijo principal `/api/v1` (y también en los alias `/api`, `/v1` y `/`):
 
 | Método | Endpoint | Descripción |
 | :--- | :--- | :--- |
-| `GET` | `/api/v1/health` | Verificación de estado del servidor (público). |
-| `GET` | `/api/v1/auth/status` | Consulta si existe administrador activo para el alta inicial. |
-| `POST` | `/api/v1/auth/setup` | Alta única del primer administrador (se bloquea tras crearse). |
-| `POST` | `/api/v1/auth/login` | Autenticación con `scrypt`, rate limiting y cookie `HttpOnly`. |
-| `GET` | `/api/v1/auth/me` | Verifica y devuelve la sesión activa. |
-| `POST` | `/api/v1/auth/logout` | Cierre de sesión y limpieza de cookie. |
-| `GET` / `POST` | `/api/v1/users` | Listado y creación de usuarios y roles (`ADMINISTRADOR`). |
-| `PATCH` | `/api/v1/users/:id/status` | Activar/desactivar cuentas de usuario (`ADMINISTRADOR`). |
-| `GET` / `POST` | `/api/v1/professionals` | Listado y registro de profesionales COP. |
+| `GET` | `/api/v1/health` | Verificación de estado del servidor. |
+| `POST` | `/api/v1/auth/login` | Autenticación de usuario con limitación de intentos. |
+| `POST` | `/api/v1/auth/logout` | Cierre de sesión. |
+| `GET` / `POST` | `/api/v1/professionals` | Listado y registro de profesionales. |
 | `GET` / `POST` | `/api/v1/patients` | Listado/búsqueda y registro de pacientes. |
-| `PUT` / `DELETE` | `/api/v1/patients/:id` | Actualización y eliminación de paciente por ID. |
+| `DELETE` | `/api/v1/patients/:id` | Eliminación de paciente por ID. |
 | `GET` / `POST` | `/api/v1/appointments` | Listado y registro de citas. |
 | `PATCH` | `/api/v1/appointments/:id/status` | Actualización de estado de cita. |
 | `DELETE` | `/api/v1/appointments/:id` | Eliminación de cita por ID. |
 | `GET` / `POST` | `/api/v1/clinical-records` | Listado y creación de historias clínicas. |
 | `GET` / `POST` | `/api/v1/payments` | Listado y registro de pagos. |
-| `GET` | `/api/v1/audit-logs` | Consulta de bitácora de auditoría (`ADMINISTRADOR`). |
-| `GET` | `/api/v1/database/tables` | Inspección de colecciones registradas (`ADMINISTRADOR`). |
-| `GET` | `/api/v1/download-technical-report` | Descarga protegida del informe técnico `.docx` (`ADMINISTRADOR`). |
+| `GET` | `/api/v1/audit-logs` | Consulta de bitácora de auditoría. |
+| `GET` | `/api/v1/database/tables` | Inspección de colecciones/tablas registradas. |
+| `GET` | `/api/v1/download-technical-report` | Descarga del informe técnico en formato `.docx`. |
 
 ---
 
@@ -250,17 +245,20 @@ El servidor estará disponible en `http://0.0.0.0:3000`.
 | :--- | :--- | :--- |
 | `PORT` | Puerto HTTP del servidor Node.js / Express. | `3000` |
 | `NODE_ENV` | Modo de ejecución (`development` / `production`). | `development` |
-| `ADMIN_INITIAL_PASSWORD` | Opcional: contraseña inicial para aprovisionar el administrador en arranque si no existe ninguno activo. | *(vacío)* |
 
 ---
 
-## Configuración Inicial y Gestión de Usuarios
+## Credenciales de Acceso (Entorno Demo)
 
-Por seguridad, el repositorio **no incluye contraseñas fijas en el código fuente**:
+Cuentas configuradas para pruebas en `src/services/api.ts`:
 
-1. **Primer arranque:** Si no existe una cuenta `ADMINISTRADOR` activa en Firestore, la pantalla `/login` muestra el formulario de **configuración inicial única** para crear el administrador (o puedes definir `ADMIN_INITIAL_PASSWORD` como variable de entorno en el servidor).
-2. **Alta de personal:** Una vez dentro como `ADMINISTRADOR`, abre **`/profesionales`** para registrar profesionales COP y crear/activar cuentas de usuario con rol **`ADMINISTRADOR`**, **`ODONTOLOGO`**, **`RECEPCIONISTA`** o **`CAJA`**.
-3. **Almacenamiento seguro:** Todas las contraseñas se cifran con `scrypt` y *salt* aleatorio por usuario (`passwordHash`, `passwordSalt`). La sesión vive en memoria y en cookie `HttpOnly; Secure; SameSite=None; Partitioned`.
+| Rol | Usuario | Contraseña | Permisos Principales |
+| :--- | :--- | :--- | :--- |
+| **Administrador** | `admin` | `admin123` | Acceso total, incluido Inspector Firestore e Informe Técnico (`/informe`). |
+| **Odontólogo** | `dr.chavez` | `chavez123` | Pacientes, citas, odontograma FDI, historias clínicas y directorio médico. |
+| **Recepcionista** | `mabel` | `mabel123` | Pacientes, agenda de citas y gestión administrativa de recepción. |
+
+> También es posible autenticar usuarios creados dinámicamente en la colección `users` de Firebase Firestore.
 
 ---
 
@@ -287,8 +285,9 @@ Toda la documentación viva se mantiene en la carpeta [`docs/`](docs/README.md) 
 
 ## Consideraciones de Seguridad para Producción
 
-La autenticación, el cifrado de contraseñas (`scrypt`), las sesiones firmadas (`HttpOnly`), las guardas de rol en rutas/API, la protección CORS/CSRF y la limpieza de dependencias heredadas ya están aplicados. Antes de compartir el sistema ampliamente con datos clínicos reales:
+El estado actual del repositorio está optimizado para demostración y evaluación académica. Antes de operar con datos clínicos reales en producción, se recomienda completar:
 
-1. **Migrar la autenticación a Firebase Authentication** (con Custom Claims por rol) para habilitar reglas estrictas `request.auth != null` en [`firestore.rules`](firestore.rules) sobre el acceso directo del navegador a Firestore.
-2. **Desplegar `firestore.indexes.json`** en el proyecto Firebase para optimizar consultas compuestas y exenciones de indexación.
-3. **Definir `SESSION_SECRET` persistente** en el entorno de producción para que las sesiones no se invaliden al reiniciar el servidor.
+1. **Migrar autenticación a Firebase Authentication** (o backend seguro con contraseñas hasheadas con `bcrypt`/`argon2` y tokens firmados), eliminando las credenciales rápidas (*fast-path*) en `src/services/api.ts` y `src/server/coreApp.ts`.
+2. **Endurecer `firestore.rules`:** actualmente permiten lectura/escritura abierta (`allow read, write: if true;`); deben restringirse por `request.auth != null`, rol (Custom Claims) y validación de esquema por colección.
+3. **Proteger rutas administrativas en `src/App.tsx` y Express:** aplicar validación de token y rol en el servidor para cada endpoint sensible bajo `/api/v1/*`.
+4. **Limpiar dependencias heredadas** (`pg`, `@supabase/supabase-js`) y actualizar `.env.example` si se despliega exclusivamente con Firebase Firestore.
