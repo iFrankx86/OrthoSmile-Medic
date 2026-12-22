@@ -2,7 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useNotifications } from '../../context/NotificationContext'
-import { LogOut, Menu, Activity, Shield, Stethoscope, UserCheck, FileText, Bell } from 'lucide-react'
+import { LogOut, Menu, Activity, Shield, Stethoscope, UserCheck, FileText, Bell, CreditCard } from 'lucide-react'
 
 interface HeaderProps {
   onToggleMobileSidebar?: () => void
@@ -16,28 +16,35 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileSidebar }) => {
     switch (role) {
       case 'ADMINISTRADOR':
         return {
-          title: 'Administrador General',
+          title: user?.fullName || 'Administrador General',
           tag: 'Dirección Médica',
           color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
           icon: Shield,
         }
       case 'ODONTOLOGO':
         return {
-          title: 'Dr. Manuel Gustavo Chavez Sevillano',
-          tag: 'Orthodontist, MSc, PhD',
+          title: user?.fullName || 'Odontólogo Especialista',
+          tag: 'Atención Odontológica',
           color: 'bg-sky-50 text-sky-700 border-sky-200',
           icon: Stethoscope,
         }
       case 'RECEPCIONISTA':
         return {
-          title: 'Recepción & Triaje',
+          title: user?.fullName || 'Recepción & Triaje',
           tag: 'Atención al Paciente',
           color: 'bg-indigo-50 text-indigo-700 border-indigo-200',
           icon: UserCheck,
         }
+      case 'CAJA':
+        return {
+          title: user?.fullName || 'Caja y Cobros',
+          tag: 'Facturación & Pagos',
+          color: 'bg-amber-50 text-amber-700 border-amber-200',
+          icon: CreditCard,
+        }
       default:
         return {
-          title: user?.username || 'Usuario',
+          title: user?.fullName || user?.username || 'Usuario',
           tag: role || 'Personal',
           color: 'bg-slate-100 text-slate-700 border-slate-200',
           icon: Shield,

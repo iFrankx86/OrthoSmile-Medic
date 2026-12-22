@@ -63,7 +63,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) =
       icon: UserCheck,
       label: 'Profesionales',
       badge: 'Equipo COP',
-      roles: ['ADMINISTRADOR'],
+      roles: ['ADMINISTRADOR', 'ODONTOLOGO', 'RECEPCIONISTA'],
     },
     {
       to: '/database',

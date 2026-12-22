@@ -34,6 +34,12 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; allowedRoles?: UserR
   return <>{children}</>
 }
 
+const RoleHomeRedirect: React.FC = () => {
+  const { user } = useAuth()
+  const target = user?.role === 'CAJA' ? '/pagos' : '/pacientes'
+  return <Navigate to={target} replace />
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
@@ -51,7 +57,7 @@ export default function App() {
                   </ProtectedRoute>
                 }
               >
-                <Route index element={<Navigate to="/pacientes" replace />} />
+                <Route index element={<RoleHomeRedirect />} />
                 <Route
                   path="pacientes"
                   element={
@@ -117,7 +123,7 @@ export default function App() {
                 <Route
                   path="profesionales"
                   element={
-                    <ProtectedRoute allowedRoles={['ADMINISTRADOR']}>
+                    <ProtectedRoute allowedRoles={['ADMINISTRADOR', 'ODONTOLOGO', 'RECEPCIONISTA']}>
                       <ProfessionalListPage />
                     </ProtectedRoute>
                   }

@@ -13,6 +13,7 @@ import {
   Shield,
   Power,
   Users,
+  Pencil,
 } from 'lucide-react'
 
 export const ProfessionalListPage: React.FC = () => {
@@ -44,6 +45,15 @@ export const ProfessionalListPage: React.FC = () => {
     password: '',
   })
   const [savingUser, setSavingUser] = useState(false)
+
+  const [editingUser, setEditingUser] = useState<User | null>(null)
+  const [editUserForm, setEditUserForm] = useState({
+    fullName: '',
+    email: '',
+    role: 'RECEPCIONISTA' as UserRole,
+    password: '',
+  })
+  const [savingEditUser, setSavingEditUser] = useState(false)
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -131,6 +141,45 @@ export const ProfessionalListPage: React.FC = () => {
       await loadData()
     } catch (err: any) {
       showToast(err?.message || 'Error al actualizar usuario.', 'error')
+    }
+  }
+
+  const openEditUser = (u: User) => {
+    setEditingUser(u)
+    setEditUserForm({
+      fullName: u.fullName || u.username,
+      email: u.email || '',
+      role: u.role,
+      password: '',
+    })
+  }
+
+  const handleSaveEditUser = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingUser) return
+    const cleanPass = editUserForm.password.trim()
+    if (cleanPass.length > 0 && cleanPass.length < 6) {
+      showToast('La nueva contraseña debe tener al menos 6 caracteres.', 'warning')
+      return
+    }
+    setSavingEditUser(true)
+    try {
+      await api.updateUser(editingUser.id, {
+        fullName: editUserForm.fullName.trim(),
+        email: editUserForm.email.trim(),
+        role: editUserForm.role,
+        ...(cleanPass ? { password: cleanPass } : {}),
+      })
+      showToast(
+        `Usuario "${editingUser.username}" actualizado${cleanPass ? ' y clave restablecida' : ''}.`,
+        'success'
+      )
+      setEditingUser(null)
+      await loadData()
+    } catch (err: any) {
+      showToast(err?.message || 'Error al actualizar usuario.', 'error')
+    } finally {
+      setSavingEditUser(false)
     }
   }
 
@@ -349,15 +398,25 @@ export const ProfessionalListPage: React.FC = () => {
                         </span>
                       </td>
                       <td className="p-3.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleUser(u)}
-                          disabled={currentUser?.username === u.username}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 text-[11px] font-semibold cursor-pointer"
-                        >
-                          <Power size={12} />
-                          <span>{u.active !== false ? 'Desactivar' : 'Activar'}</span>
-                        </button>
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditUser(u)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 text-[11px] font-semibold cursor-pointer"
+                          >
+                            <Pencil size={12} />
+                            <span>Editar / Clave</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleUser(u)}
+                            disabled={currentUser?.username === u.username}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 text-[11px] font-semibold cursor-pointer"
+                          >
+                            <Power size={12} />
+                            <span>{u.active !== false ? 'Desactivar' : 'Activar'}</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -536,6 +595,94 @@ export const ProfessionalListPage: React.FC = () => {
                   className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold disabled:opacity-60 cursor-pointer"
                 >
                   {savingUser ? 'Creando...' : 'Crear Usuario'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Editar Usuario / Rol / Restablecer Contraseña */}
+      {editingUser && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="font-bold text-slate-900 text-base m-0">Editar Usuario</h3>
+                <p className="text-[11px] font-mono text-slate-500 m-0">{editingUser.username}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingUser(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleSaveEditUser} className="space-y-3 text-xs">
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">Nombre completo *</label>
+                <input
+                  required
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                  value={editUserForm.fullName}
+                  onChange={(e) => setEditUserForm({ ...editUserForm, fullName: e.target.value })}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-semibold text-slate-700 block mb-1">Rol RBAC *</label>
+                  <select
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"
+                    value={editUserForm.role}
+                    onChange={(e) =>
+                      setEditUserForm({ ...editUserForm, role: e.target.value as UserRole })
+                    }
+                    disabled={currentUser?.username === editingUser.username}
+                  >
+                    <option value="ADMINISTRADOR">ADMINISTRADOR</option>
+                    <option value="ODONTOLOGO">ODONTOLOGO</option>
+                    <option value="RECEPCIONISTA">RECEPCIONISTA</option>
+                    <option value="CAJA">CAJA</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-semibold text-slate-700 block mb-1">Correo</label>
+                  <input
+                    type="email"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                    value={editUserForm.email}
+                    onChange={(e) => setEditUserForm({ ...editUserForm, email: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">
+                  Nueva contraseña (opcional, mín. 6)
+                </label>
+                <input
+                  type="password"
+                  minLength={6}
+                  placeholder="Dejar en blanco para mantener la actual"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                  value={editUserForm.password}
+                  onChange={(e) => setEditUserForm({ ...editUserForm, password: e.target.value })}
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingUser(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEditUser}
+                  className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold disabled:opacity-60 cursor-pointer"
+                >
+                  {savingEditUser ? 'Guardando...' : 'Guardar Cambios'}
                 </button>
               </div>
             </form>

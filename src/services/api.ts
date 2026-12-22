@@ -245,6 +245,28 @@ export const api = {
     return data
   },
 
+  updateUser: async (
+    id: number | string,
+    payload: {
+      fullName?: string
+      email?: string
+      role?: UserRole
+      password?: string
+    }
+  ): Promise<User> => {
+    const res = await fetch(`/api/v1/users/${encodeURIComponent(String(id))}`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+      credentials: 'include',
+      body: JSON.stringify(payload),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      throw new Error(data.message || 'No se pudo actualizar el usuario.')
+    }
+    return data
+  },
+
   // Patients via Firebase Firestore
   getPatients: async (queryStr?: string): Promise<Patient[]> => {
     try {

@@ -69,7 +69,7 @@ export const MobileBottomNav: React.FC = () => {
       icon: UserCheck,
       label: 'Profesionales',
       desc: 'Directorio odontológico y licencias',
-      roles: ['ADMINISTRADOR'],
+      roles: ['ADMINISTRADOR', 'ODONTOLOGO', 'RECEPCIONISTA'],
     },
     {
       to: '/database',

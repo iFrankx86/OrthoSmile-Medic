@@ -124,7 +124,7 @@ export function LoginPage() {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              Nombre de Usuario
+              Usuario o Correo
             </label>
             <div className="relative">
               <UserIcon size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -133,7 +133,7 @@ export function LoginPage() {
                 required
                 autoComplete="username"
                 className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition-all min-h-[48px]"
-                placeholder={needsSetup ? 'admin' : 'Usuario registrado'}
+                placeholder={needsSetup ? 'admin' : 'ej. admin, dr.chavez o correo'}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />

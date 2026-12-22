@@ -47,6 +47,26 @@ const VALID_APPT_STATUSES: AppointmentStatus[] = [
   'NO_ASISTIO',
 ]
 
+function normalizeRole(raw: unknown): UserRole {
+  if (typeof raw !== 'string') return 'RECEPCIONISTA'
+  const cleaned = raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toUpperCase()
+  if (VALID_ROLES.includes(cleaned as UserRole)) return cleaned as UserRole
+  if (['ADMIN', 'ADMINISTRADOR', 'DIRECTOR', 'GERENTE', 'SUPERADMIN'].includes(cleaned)) {
+    return 'ADMINISTRADOR'
+  }
+  if (['ODONTOLOGO', 'DOCTOR', 'DR', 'DENTISTA', 'ORTODONCISTA', 'ESPECIALISTA'].includes(cleaned)) {
+    return 'ODONTOLOGO'
+  }
+  if (['CAJA', 'CAJERO', 'CAJERA', 'TESORERIA', 'PAGOS', 'FACTURACION'].includes(cleaned)) {
+    return 'CAJA'
+  }
+  return 'RECEPCIONISTA'
+}
+
 function sanitizeForFirestore<T extends Record<string, any>>(obj: T): Record<string, any> {
   const result: Record<string, any> = {}
   for (const [key, value] of Object.entries(obj)) {
@@ -136,7 +156,7 @@ function stripSensitiveUserFields(id: string | number, data: Record<string, any>
     userId: Number(id) || Number(data.id) || id,
     username: data.username,
     fullName: data.fullName || data.username,
-    role: data.role as UserRole,
+    role: normalizeRole(data.role),
     email: data.email || '',
     active: data.active !== false,
     createdAt: data.createdAt,
@@ -150,6 +170,14 @@ function isOriginAllowed(req: Request, origin?: string): boolean {
     const host = (req.headers['x-forwarded-host'] as string) || req.headers.host || ''
     const cleanHost = host.split(',')[0].trim()
     if (cleanHost && parsed.host === cleanHost) return true
+    if (req.hostname && parsed.hostname === req.hostname) return true
+    if (process.env.APP_URL) {
+      try {
+        if (parsed.origin === new URL(process.env.APP_URL).origin) return true
+      } catch {
+        // ignore invalid APP_URL
+      }
+    }
     if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') return true
     return false
   } catch {
@@ -374,17 +402,21 @@ apiRouter.post('/auth/login', async (req: Request, res: Response) => {
     }
   }
 
-  // Firestore users lookup with scrypt password verification
+  // Firestore users lookup (by username or email) with scrypt password verification
   try {
     const snap = await getDocs(query(collection(db, 'users'), limit(100)))
     const matchedDoc = snap.docs.find((d) => {
       const u = d.data()
-      return String(u.username || '').toLowerCase() === cleanUser
+      const uname = String(u.username || '').trim().toLowerCase()
+      const uemail = String(u.email || '').trim().toLowerCase()
+      return uname === cleanUser || (uemail.length > 0 && uemail === cleanUser)
     })
 
     if (!matchedDoc) {
       recordLoginFailure(rateLimitKey)
-      return res.status(401).json({ message: 'Credenciales inválidas. Verifique su usuario y contraseña.' })
+      return res.status(401).json({
+        message: 'Usuario o contraseña incorrectos. Si olvidó su clave, solicite restablecimiento al administrador.',
+      })
     }
 
     const u = matchedDoc.data()
@@ -398,28 +430,34 @@ apiRouter.post('/auth/login', async (req: Request, res: Response) => {
     } else if (typeof u.password === 'string' && u.password.length > 0 && u.password === cleanPass) {
       // Seamless one-time migration from legacy plaintext field to scrypt hash
       valid = true
-      const migrated = hashPassword(cleanPass)
-      await setDoc(
-        doc(db, 'users', matchedDoc.id),
-        sanitizeForFirestore({
-          ...u,
-          password: '',
-          passwordHash: migrated.hash,
-          passwordSalt: migrated.salt,
-          updatedAt: new Date().toISOString(),
-        }),
-        { merge: true }
-      )
+      try {
+        const migrated = hashPassword(cleanPass)
+        await setDoc(
+          doc(db, 'users', matchedDoc.id),
+          sanitizeForFirestore({
+            ...u,
+            password: '',
+            passwordHash: migrated.hash,
+            passwordSalt: migrated.salt,
+            updatedAt: new Date().toISOString(),
+          }),
+          { merge: true }
+        )
+      } catch (migErr) {
+        console.warn('[Password Migration Warning]:', migErr instanceof Error ? migErr.message : migErr)
+      }
     }
 
     if (!valid) {
       recordLoginFailure(rateLimitKey)
-      return res.status(401).json({ message: 'Credenciales inválidas. Verifique su usuario y contraseña.' })
+      return res.status(401).json({
+        message: 'Usuario o contraseña incorrectos. Si olvidó su clave, solicite restablecimiento al administrador.',
+      })
     }
 
     recordLoginSuccess(rateLimitKey)
     const userId = Number(matchedDoc.id) || Number(u.id) || Date.now()
-    const role: UserRole = VALID_ROLES.includes(u.role) ? u.role : 'RECEPCIONISTA'
+    const role: UserRole = normalizeRole(u.role)
     const token = generateSignedToken({
       sub: userId,
       username: u.username,
@@ -478,7 +516,7 @@ apiRouter.post('/users', requireAuth, requireRole(['ADMINISTRADOR']), async (req
   const username = sanitizeString(body.username || '', 50).toLowerCase()
   const fullName = sanitizeString(body.fullName || username, 100)
   const email = sanitizeString(body.email || '', 120)
-  const role: UserRole = VALID_ROLES.includes(body.role) ? body.role : 'RECEPCIONISTA'
+  const role: UserRole = normalizeRole(body.role)
   const password = typeof body.password === 'string' ? body.password.trim() : ''
 
   if (!/^[a-z0-9._-]{3,40}$/.test(username)) {
@@ -541,6 +579,65 @@ apiRouter.patch(
       return res.json(stripSensitiveUserFields(id, { ...snap.data(), active }))
     } catch (err: any) {
       return res.status(500).json({ message: err?.message || 'Error al actualizar usuario.' })
+    }
+  }
+)
+
+apiRouter.patch(
+  '/users/:id',
+  requireAuth,
+  requireRole(['ADMINISTRADOR']),
+  async (req: Request, res: Response) => {
+    const id = sanitizeString(req.params.id, 64)
+    const body = req.body || {}
+    try {
+      const ref = doc(db, 'users', id)
+      const snap = await getDoc(ref)
+      if (!snap.exists()) {
+        return res.status(404).json({ message: 'Usuario no encontrado.' })
+      }
+      const current = snap.data()
+      const updates: Record<string, any> = {
+        updatedAt: new Date().toISOString(),
+      }
+      if (body.fullName !== undefined) {
+        updates.fullName = sanitizeString(body.fullName, 100) || current.fullName || current.username
+      }
+      if (body.email !== undefined) {
+        updates.email = sanitizeString(body.email, 120)
+      }
+      if (body.role !== undefined) {
+        const nextRole = normalizeRole(body.role)
+        if (current.username === req.authUser!.username && nextRole !== 'ADMINISTRADOR') {
+          return res.status(400).json({
+            message: 'No puedes quitarte tu propio rol de ADMINISTRADOR.',
+          })
+        }
+        updates.role = nextRole
+      }
+      if (typeof body.password === 'string' && body.password.trim().length > 0) {
+        const nextPass = body.password.trim()
+        if (nextPass.length < 6) {
+          return res.status(400).json({ message: 'La nueva contraseña debe tener al menos 6 caracteres.' })
+        }
+        const { hash, salt } = hashPassword(nextPass)
+        updates.passwordHash = hash
+        updates.passwordSalt = salt
+        updates.password = ''
+      }
+
+      await setDoc(ref, sanitizeForFirestore(updates), { merge: true })
+      await addAudit(
+        'UPDATE',
+        'USER',
+        id,
+        req.authUser!.username,
+        `Usuario ${current.username} actualizado${updates.passwordHash ? ' (clave restablecida)' : ''}${updates.role ? ` (rol: ${updates.role})` : ''}`
+      )
+      const updated = await getDoc(ref)
+      return res.json(stripSensitiveUserFields(id, updated.data() || {}))
+    } catch (err: any) {
+      return res.status(500).json({ message: err?.message || 'Error al actualizar el usuario.' })
     }
   }
 )
