@@ -82,7 +82,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileSidebar }) => {
         {/* Center: Clinic Location / Context */}
         <div className="hidden md:flex items-center gap-2 text-xs text-slate-600 border border-slate-200/80 rounded-full px-3 py-1 bg-slate-50/80">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="font-medium text-slate-800">Sede Principal San Isidro</span>
+          <span className="font-medium text-slate-800">Sede Principal Los Olivos</span>
           <span className="text-slate-300">·</span>
           <span>Lima, Perú</span>
         </div>

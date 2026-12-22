@@ -10,7 +10,7 @@ OrthoSmile-Medic cubre el ciclo clínico completo (admisión, agenda, odontogram
 
 ## Decisión
 
-Se adopta una arquitectura de **Monolito Modular por Capas (N-Tier)** organizada por dominio funcional (*Feature-Driven* en `src/features/*`) sobre **React 19 + TypeScript** y **Node.js + Express 5** en Google Cloud Run, con persistencia exclusiva en **Google Cloud Firebase Firestore** (`ai-studio-orthosmilemedic-34e1a974-84f6-4217-b1de-0313a4cdeb84`) y **Firebase Authentication**.
+Se adopta una arquitectura de **Monolito Modular por Capas (N-Tier)** organizada por dominio funcional (*Feature-Driven* en `src/features/*`) sobre **React 19 + TypeScript** y **Node.js + Express 4** en Google Cloud Run, con persistencia exclusiva en **Google Cloud Firebase Firestore** (`ai-studio-orthosmilemedic-34e1a974-84f6-4217-b1de-0313a4cdeb84`) y sesiones verificadas en servidor (`scrypt` + HMAC-SHA256).
 
 ## Patrones Aplicados
 

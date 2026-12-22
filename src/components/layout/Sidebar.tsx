@@ -56,7 +56,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) =
       icon: CreditCard,
       label: 'Caja y Pagos',
       badge: 'Ingresos',
-      roles: ['ADMINISTRADOR', 'RECEPCIONISTA', 'ODONTOLOGO'],
+      roles: ['ADMINISTRADOR', 'RECEPCIONISTA', 'ODONTOLOGO', 'CAJA'],
     },
     {
       to: '/profesionales',
@@ -181,17 +181,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) =
 
         {/* Quick System Status Card in Sidebar */}
         <div className="px-3">
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-slate-700 font-medium">Estado del Sistema</span>
-              <span className="flex items-center gap-1 text-emerald-600 font-semibold text-[11px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                Operativo
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-600 leading-relaxed m-0">
-              Sincronización en tiempo real habilitada con Firebase Firestore.
-            </p>
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+            <span className="text-slate-700 font-medium">Estado del Sistema</span>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-export type UserRole = 'ADMINISTRADOR' | 'ODONTOLOGO' | 'RECEPCIONISTA'
+export type UserRole = 'ADMINISTRADOR' | 'ODONTOLOGO' | 'RECEPCIONISTA' | 'CAJA'
 
 export interface User {
   id: number
@@ -8,6 +8,9 @@ export interface User {
   role: UserRole
   email?: string
   token?: string
+  active?: boolean
+  createdAt?: string
+  updatedAt?: string
 }
 
 export interface Professional {
@@ -19,9 +22,27 @@ export interface Professional {
   specialty: string
   phone?: string
   active: boolean
+  createdAt?: string
+  updatedAt?: string
 }
 
 export type DocumentType = 'DNI' | 'PASSPORT' | 'OTHER'
+
+export type ToothCondition =
+  | 'SANO'
+  | 'CARIES'
+  | 'CURADO'
+  | 'EXTRAIDO'
+  | 'CORONA'
+  | 'ENDODONCIA'
+  | 'IMPLANTE'
+  | 'ORTODONCIA'
+
+export interface ToothDetail {
+  condition: ToothCondition
+  surfaces?: string[]
+  notes?: string
+}
 
 export interface Patient {
   id: number
@@ -34,6 +55,8 @@ export interface Patient {
   phone?: string
   address?: string
   active: boolean
+  odontogram?: Record<number, ToothCondition>
+  odontogramDetails?: Record<number, ToothDetail>
   createdAt?: string
   updatedAt?: string
 }
@@ -86,11 +109,12 @@ export type PaymentMethod =
   | 'YAPE'
   | 'PLIN'
   | 'OTRO'
+
 export type PaymentStatus = 'PENDIENTE' | 'PARCIAL' | 'PAGADO' | 'COMPLETADO' | 'ANULADO'
 
 export interface Payment {
   id: number
-  clinicalRecordId: number
+  clinicalRecordId?: number
   patientId?: number
   appointmentId?: number
   amount: number

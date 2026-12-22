@@ -16,6 +16,6 @@
 - **Patrón Macro:** Monolito Modular por Capas (5 niveles N-Tier) con organización *Feature-Driven* (`src/features/*`) y Event-Driven en cliente (`orthosmile:*`).
 - **Patrones de Diseño Clave:** Repository (`src/services/api.ts`), Sanitizer (`sanitizeForFirestore`), Embedded & Denormalized NoSQL Document, Context Provider + Route Guard (RBAC), Observer, Multi-Tier Fallback Strategy y Document Builder (`.docx`).
 - **Frontend:** React 19 + TypeScript 5.7+ con Tailwind CSS v4 en Progressive Web App (PWA) con diseño Mobile-First y botones táctiles de 44×44 px.
-- **Backend / API Gateway:** Node.js v20 + Express 5 en Google Cloud Run (Puerto 3000), despacho de assets y generador dinámico de informes OpenXML (.docx).
+- **Backend / API Gateway:** Node.js v22 + Express 4 en Google Cloud Run (Puerto 3000), despacho de assets y generador dinámico de informes OpenXML (.docx).
 - **Persistencia Exclusiva:** Google Cloud Firebase Firestore (Base de datos NoSQL documental en tiempo real) y Firebase Authentication para control de acceso RBAC.
 - **Trazabilidad de Requerimientos Funcionales:** Los 10 RFs (RF-01 al RF-10) están plenamente mapeados y modelados en todos los diagramas UML.

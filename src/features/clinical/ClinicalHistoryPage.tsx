@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { api } from '../../services/api'
 import { ClinicalRecord, Patient, Professional, Appointment, Payment } from '../../types'
-import { useToast } from '../../app/providers/AppProviders'
+import { useToast } from '../../context/ToastContext'
 
 export function ClinicalHistoryPage() {
   const [patients, setPatients] = useState<Patient[]>([])
@@ -161,21 +161,13 @@ export function ClinicalHistoryPage() {
       await api.createClinicalRecord({
         patientId: Number(formData.patientId),
         professionalId: Number(formData.professionalId),
-        appointmentId: formData.appointmentId ? Number(formData.appointmentId) : 1,
+        appointmentId: formData.appointmentId ? Number(formData.appointmentId) : 0,
         attentionDate: new Date(formData.attentionDate).toISOString(),
         chiefComplaint: formData.chiefComplaint,
         diagnosis: formData.diagnosis,
         treatmentPlan: formData.treatmentPlan,
         clinicalNotes: formData.clinicalNotes,
       })
-
-      if (formData.appointmentId) {
-        try {
-          await api.updateAppointmentStatus(Number(formData.appointmentId), 'ATENDIDA')
-        } catch {
-          // ignore
-        }
-      }
 
       showToast('Atención clínica registrada exitosamente', 'success')
       handleCloseModal()
@@ -186,7 +178,7 @@ export function ClinicalHistoryPage() {
         setSelectedPatientId(Number(formData.patientId))
       }
     } catch (err: any) {
-      showToast(err.response?.data?.message || 'Error al guardar atención médica', 'error')
+      showToast(err?.message || 'Error al guardar atención médica', 'error')
     } finally {
       setSubmitting(false)
     }
