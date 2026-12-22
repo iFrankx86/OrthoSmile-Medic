@@ -25,7 +25,7 @@ package "Capa 3: Dominio y Repositorio (Domain & Service Layer)" as Layer3 #F5F3
 }
 
 package "Capa 4: API Gateway y Transporte (Transport Layer)" as Layer4 #ECFDF5 {
-  [Express 5 Server (:3000) · Router REST /api/v1/* · Generador DOCX (RF-10)] as TransportSvc
+  [Express 4 Server (:3000) · Router REST /api/v1/* · Generador DOCX (RF-10)] as TransportSvc
 }
 
 package "Capa 5: Persistencia Única (Google Cloud Firebase)" as Layer5 #FEF3C7 {

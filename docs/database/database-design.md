@@ -17,7 +17,7 @@
 ### 2.1 `/users/{userId}` *(RF-01)*
 Almacena cuentas operativas del personal de la clínica y su rol de autorización.
 - **Clave de documento:** `userId` (`string`)
-- **Campos principales:** `id`, `username`, `fullName`, `role` (`ADMINISTRADOR` | `ODONTOLOGO` | `RECEPCIONISTA` | `CAJA`), `email`, `password`, `active`, `createdAt`.
+- **Campos principales:** `id`, `username`, `fullName`, `role` (`ADMINISTRADOR` | `ODONTOLOGO` | `RECEPCIONISTA` | `CAJA`), `email`, `passwordHash`, `passwordSalt`, `active`, `createdAt`, `updatedAt`.
 
 ### 2.2 `/professionals/{professionalId}` *(RF-07)*
 Directorio médico acreditado ante el Colegio Odontológico del Perú (COP).

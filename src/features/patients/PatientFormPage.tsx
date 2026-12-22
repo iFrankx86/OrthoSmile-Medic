@@ -109,14 +109,7 @@ export const PatientFormPage: React.FC = () => {
         created = await api.createPatient(payload)
       }
 
-      // 2. Also notify backup endpoint non-blocking
-      fetch('/api/v1/patients', {
-        method: isEditMode ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      }).catch(() => {})
-
-      // 3. Notify app components immediately
+      // Notify app components immediately
       window.dispatchEvent(new CustomEvent('orthosmile:patient-created', { detail: created }))
 
       if (submitAction === 'schedule' && created?.id) {

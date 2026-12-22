@@ -2,22 +2,25 @@
   "entities": {
     "User": {
       "title": "User",
-      "description": "System user account with role-based access",
+      "description": "System user account with role-based access (scrypt password hashing; never plaintext)",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
         "username": { "type": "string" },
         "fullName": { "type": "string" },
-        "role": { "type": "string", "enum": ["ADMINISTRADOR", "ODONTOLOGO", "RECEPCIONISTA"] },
+        "role": { "type": "string", "enum": ["ADMINISTRADOR", "ODONTOLOGO", "RECEPCIONISTA", "CAJA"] },
         "email": { "type": "string" },
-        "password": { "type": "string" },
-        "createdAt": { "type": "string" }
+        "passwordHash": { "type": "string" },
+        "passwordSalt": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
       },
-      "required": ["username", "role"]
+      "required": ["username", "role", "passwordHash", "passwordSalt", "active"]
     },
     "Professional": {
       "title": "Professional",
-      "description": "Dental professional / orthodontist",
+      "description": "Dental professional / orthodontist accredited with COP license",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
@@ -27,13 +30,15 @@
         "licenseNumber": { "type": "string" },
         "specialty": { "type": "string" },
         "phone": { "type": "string" },
-        "active": { "type": "boolean" }
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
       },
       "required": ["firstName", "lastName", "licenseNumber", "specialty"]
     },
     "Patient": {
       "title": "Patient",
-      "description": "Dental clinic patient record",
+      "description": "Dental clinic patient record with embedded FDI 32-tooth odontogram",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
@@ -45,6 +50,8 @@
         "email": { "type": "string" },
         "phone": { "type": "string" },
         "address": { "type": "string" },
+        "odontogram": { "type": "object" },
+        "odontogramDetails": { "type": "object" },
         "active": { "type": "boolean" },
         "createdAt": { "type": "string" },
         "updatedAt": { "type": "string" }
@@ -53,7 +60,7 @@
     },
     "Appointment": {
       "title": "Appointment",
-      "description": "Patient scheduled appointment",
+      "description": "Patient scheduled appointment with denormalized billing summary",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
@@ -65,8 +72,17 @@
           "type": "string",
           "enum": ["PROGRAMADA", "CONFIRMADA", "CANCELADA", "ATENDIDA", "NO_ASISTIO"]
         },
+        "turnNumber": { "type": "number" },
+        "orderNumber": { "type": "number" },
         "reason": { "type": "string" },
         "notes": { "type": "string" },
+        "canceledAt": { "type": "string" },
+        "canceledReason": { "type": "string" },
+        "isPaid": { "type": "boolean" },
+        "paidAmount": { "type": "number" },
+        "paymentId": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "paymentReference": { "type": "string" },
         "createdAt": { "type": "string" },
         "updatedAt": { "type": "string" }
       },
@@ -86,6 +102,8 @@
         "diagnosis": { "type": "string" },
         "treatmentPlan": { "type": "string" },
         "clinicalNotes": { "type": "string" },
+        "prescriptions": { "type": "string" },
+        "odontogramData": { "type": "object" },
         "createdAt": { "type": "string" },
         "updatedAt": { "type": "string" }
       },
@@ -98,16 +116,17 @@
       "properties": {
         "id": { "type": "string" },
         "clinicalRecordId": { "type": "string" },
+        "appointmentId": { "type": "string" },
         "patientId": { "type": "string" },
         "amount": { "type": "number" },
         "currency": { "type": "string" },
         "paymentMethod": {
           "type": "string",
-          "enum": ["EFECTIVO", "TARJETA", "TRANSFERENCIA", "YAPE", "PLIN", "OTRO"]
+          "enum": ["EFECTIVO", "TARJETA", "TRANSFERENCIA", "YAPE", "PLIN", "YAPE_PLIN", "DEPOSITO_BBVA", "CARTERA_DIGITAL", "OTRO"]
         },
         "status": {
           "type": "string",
-          "enum": ["PENDIENTE", "PARCIAL", "PAGADO", "ANULADO"]
+          "enum": ["PENDIENTE", "PARCIAL", "PAGADO", "COMPLETADO", "ANULADO"]
         },
         "reference": { "type": "string" },
         "notes": { "type": "string" },
@@ -137,7 +156,7 @@
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/User" },
-      "description": "Collection of clinic staff and administrative user accounts"
+      "description": "Collection of clinic staff and administrative user accounts (credentials stored as scrypt hashes)"
     },
     "/professionals/{professionalId}": {
       "schema": { "$ref": "#/entities/Professional" },
@@ -145,7 +164,7 @@
     },
     "/patients/{patientId}": {
       "schema": { "$ref": "#/entities/Patient" },
-      "description": "Dental patient records"
+      "description": "Dental patient records with embedded FDI odontogram"
     },
     "/appointments/{appointmentId}": {
       "schema": { "$ref": "#/entities/Appointment" },
